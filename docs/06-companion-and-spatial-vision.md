@@ -8,7 +8,7 @@ This is a product ambition, not a claim of achieved AGI. Interfaces must disting
 
 ## Character and presence
 
-The first character concept has a compact faceted mineral body, five articulated radial limbs, no eyes or humanoid face, and a raised three-digit hand. Cobalt, Night, Porcelain and Mist align it with the existing brand. A recognisable silhouette matters at small widget sizes.
+The active character is a film-reference-guided interpretation with warm, rough stone plates, five chunky angular limbs and no eyes or humanoid face. Natural character colours take precedence over recolouring the body. Cobalt, Night, Porcelain and Mist remain in the surrounding interface. A recognisable silhouette matters at small widget sizes. See [the refinement record](07-character-reference-update.md).
 
 The browser preview implements a tappable hero, optional persistent on-page companion, scripted reactions, dismissal/restoration, keyboard operation and reduced-motion support. This is a transparent raster illustration animated as a whole, not a rigged 3D character or live AI. Future production work includes a rigged asset with distinct listening, thinking, waiting, completion and interruption poses. Those states must be driven by actual system events.
 
@@ -44,6 +44,6 @@ No film clips, screenshots, soundtrack or dialogue recordings were imported into
 
 ## Character generation record
 
-Asset: `site/assets/rocky-character-v1.png`, 1254 × 1254 RGBA, transparent background. Generated with the built-in image generation tool, then copied without pixel editing. The production visual brief was: stylised five-limbed Rocky-inspired alien engineer, compact faceted basalt/cobalt mineral dome, no eyes or humanoid face, five radial articulated limbs with three-digit manipulators, four braced and one raised in a fist-bump gesture; premium tactile 3D-rendered appearance, JordyMaui Night/Cobalt/Porcelain/Mist palette, full-body three-quarter view, generous square framing, transparent background, no text.
+Earlier concept, now superseded by version 2: `site/assets/rocky-character-v1.png`, 1254 × 1254 RGBA, transparent background. Generated with the built-in image generation tool, then copied without pixel editing. The production visual brief was: stylised five-limbed Rocky-inspired alien engineer, compact faceted basalt/cobalt mineral dome, no eyes or humanoid face, five radial articulated limbs with three-digit manipulators, four braced and one raised in a fist-bump gesture; premium tactile 3D-rendered appearance, JordyMaui Night/Cobalt/Porcelain/Mist palette, full-body three-quarter view, generous square framing, transparent background, no text.
 
 Future acceptance checks are F39-F44 in the feature catalogue. Voice, native presence, agent integrations and whole-life workflows remain build work beyond this preview.
