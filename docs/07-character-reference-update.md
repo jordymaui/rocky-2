@@ -14,7 +14,7 @@ Reference downloads remain outside this repository. No film still, actor image, 
 
 ## Asset and method
 
-`site/assets/rocky-character-v2.png`: built-in image generation, three inspected reference images, transparent RGBA. Copied without pixel editing. Version 1 is retained as an earlier concept; the site uses version 2.
+`site/assets/rocky-character-v2.png`: built-in image generation, three inspected reference images, transparent RGBA. Copied without pixel editing. Version 1 is retained as an earlier concept; version 2 is the approved body reference for the subsequent branded version 3. See [the skin update](08-jordymaui-character-skin.md).
 
 ## Generation prompt
 

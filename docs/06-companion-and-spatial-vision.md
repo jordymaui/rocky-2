@@ -8,9 +8,9 @@ This is a product ambition, not a claim of achieved AGI. Interfaces must disting
 
 ## Character and presence
 
-The active character is a film-reference-guided interpretation with warm, rough stone plates, five chunky angular limbs and no eyes or humanoid face. Natural character colours take precedence over recolouring the body. Cobalt, Night, Porcelain and Mist remain in the surrounding interface. A recognisable silhouette matters at small widget sizes. See [the refinement record](07-character-reference-update.md).
+The active character is a film-reference-guided interpretation with rough stone plates, five chunky angular limbs and no eyes or humanoid face. The owner approved this body, then requested a JordyMaui colourway. Version 3 preserves the anatomy and rough texture while applying Cobalt, Night, Porcelain and Mist. See [the skin brief](08-jordymaui-character-skin.md). A recognisable silhouette matters at small widget sizes. See [the refinement record](07-character-reference-update.md).
 
-The browser preview implements a tappable hero, optional persistent on-page companion, scripted reactions, dismissal/restoration, keyboard operation and reduced-motion support. This is a transparent raster illustration animated as a whole, not a rigged 3D character or live AI. Future production work includes a rigged asset with distinct listening, thinking, waiting, completion and interruption poses. Those states must be driven by actual system events.
+The browser preview implements a tappable hero, optional persistent on-page companion, scripted reactions, dismissal/restoration, keyboard operation and reduced-motion support. The detailed and pixel forms are transparent raster illustrations. A separate stylised procedural 3D prototype provides articulated demo actions in the Character Studio and optional on-page widget. It is not a film-quality reconstruction, a live AI, or a native installed companion. Future production work includes higher-fidelity geometry, a production rig and driving states from actual system events.
 
 PC and Mac presence could use an app or supported desktop overlay. Phone presence must respect platform widget and background limits. Glasses may provide voice through a phone bridge; a visible body is not assumed on audio-only hardware. No native widgets have been installed.
 

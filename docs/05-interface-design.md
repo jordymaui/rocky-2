@@ -19,7 +19,7 @@ These are defaults, not reasons to conceal uncertainty, pending approvals, devic
 
 ## Preview implementation
 
-Ten explorable views cover the vision, embodied companion, spatial workspace, system connections, devices, specialist intelligence, memory and trust, glasses and voice, daily scenarios, and the full build catalogue. All operational activity is illustrative. No sign-in, microphone, camera, device access, analytics or model call is wired into this static preview.
+Eleven explorable views cover the vision, embodied companion, multi-format character studio, spatial workspace, system connections, devices, specialist intelligence, memory and trust, glasses and voice, daily scenarios, and the full build catalogue. All operational activity is illustrative. No sign-in, microphone, camera, device access, analytics or model call is wired into this static preview.
 
 The interface uses hash navigation so a view can be linked and restored. Motion can be paused, and system reduced-motion preferences are respected. Walkthroughs can be replayed; task scenarios also support manual stepping. Mobile navigation has an explicit close control and Escape handling.
 

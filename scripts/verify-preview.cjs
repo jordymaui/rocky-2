@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const base = process.env.SITE_URL || 'http://127.0.0.1:8768';
 const output = process.env.EVIDENCE_DIR;
-const routes = ['vision','companion','spatial','connections','devices','intelligence','memory','glasses','day','roadmap'];
+const routes = ['vision','companion','studio','spatial','connections','devices','intelligence','memory','glasses','day','roadmap'];
 (async()=>{
 const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const checks=[],errors=[],failures=[];
@@ -18,7 +18,7 @@ for(const viewport of [{width:1440,height:1000},{width:768,height:1024},{width:3
   const dimension=await p.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth}));
   record(`No overflow: ${viewport.width}×${viewport.height} ${route}`,dimension.page<=dimension.viewport+1,dimension);
   record(`Heading: ${viewport.width} ${route}`,await p.locator('h1').count()===1);
-  if(output&&[1440,390].includes(viewport.width)&&['vision','companion','spatial','connections','devices','glasses','day','roadmap'].includes(route))await p.screenshot({path:`${output}/${viewport.width}-${route}.png`,fullPage:true,animations:'disabled'});
+  if(output&&[1440,390].includes(viewport.width)&&['vision','companion','studio','spatial','connections','devices','glasses','day','roadmap'].includes(route))await p.screenshot({path:`${output}/${viewport.width}-${route}.png`,fullPage:true,animations:'disabled'});
  }
  if(viewport.width===390){
   await p.locator('#menu-toggle').click();record('Mobile menu opens',await p.locator('#menu-toggle').getAttribute('aria-expanded')==='true');

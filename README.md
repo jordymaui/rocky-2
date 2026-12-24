@@ -10,7 +10,7 @@ Rocky 2.0 is a public design and build programme for a persistent personal AI sy
 
 **[Open Rocky 2.0](https://rocky-2.vercel.app/)**
 
-Ten explorable views bring the blueprint to life with the JordyMaui identity: connections, device concepts, specialist roles, memory and trust, glasses and voice, daily walkthroughs and the complete feature catalogue. Meet the branded five-limbed companion, try the optional on-page widget, and rotate the spatial workspace. All activity is simulated. The preview does not connect to devices, accounts, models, microphones or cameras.
+Eleven explorable views bring the blueprint to life with the JordyMaui identity: connections, device concepts, specialist roles, memory and trust, glasses and voice, daily walkthroughs and the complete feature catalogue. Meet the branded five-limbed companion, open the character studio for 3D actions and 2D/pixel art, try the optional on-page widget, and rotate the spatial workspace. All activity is simulated. The preview does not connect to devices, accounts, models, microphones or cameras.
 
 The site is built from `site/` using `npm run build`, with GitHub-connected deployment on Vercel. [Interface design and delivery notes](docs/05-interface-design.md).
 
