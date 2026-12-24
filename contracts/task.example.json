@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1",
+  "task_id": "task-001",
+  "project_id": "pilot-synthetic",
+  "goal": "Validate a synthetic fixture",
+  "owner_id": "worker-test",
+  "state": "completed",
+  "acceptance_criteria": [
+    "Fixture accepted and read back"
+  ],
+  "permitted_actions": [
+    "read_fixture"
+  ],
+  "max_runtime_seconds": 60,
+  "metered_budget_usd": 0,
+  "updated_at": "2026-12-24T10:01:00Z",
+  "result_receipt_id": "receipt-001"
+}

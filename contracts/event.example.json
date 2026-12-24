@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "event_id": "evt-001",
+  "source_event_id": "stop-001",
+  "source": "codex_hook",
+  "project_id": "pilot-synthetic",
+  "device_id": "pc-test",
+  "source_session_id": "session-test",
+  "occurred_at": "2026-12-24T10:00:00Z",
+  "received_at": "2026-12-24T10:00:03Z",
+  "event_type": "session_stopped",
+  "provenance": "source_observed",
+  "evidence_refs": [
+    "fixture://hook/stop-001"
+  ],
+  "data": {
+    "native_status": "stopped",
+    "branch": "test/continuity"
+  }
+}

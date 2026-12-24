@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:rocky:design:v0.1:event",
+  "title": "Rocky 2.0 design contract: event",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "enum": [
+        "codex_hook",
+        "claude_hook",
+        "git_snapshot",
+        "github",
+        "device",
+        "manual"
+      ]
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "received_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "event_type": {
+      "enum": [
+        "session_started",
+        "session_stopped",
+        "session_interrupted",
+        "commit_observed",
+        "check_observed",
+        "workspace_observed",
+        "handoff_recorded",
+        "device_seen"
+      ]
+    },
+    "provenance": {
+      "enum": [
+        "source_observed",
+        "worker_reported",
+        "user_reported"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "upstream_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_sha": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_checked_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "dirty_file_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ahead_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "behind_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "source_event_id",
+    "source",
+    "project_id",
+    "occurred_at",
+    "received_at",
+    "event_type",
+    "provenance",
+    "evidence_refs",
+    "data"
+  ]
+}

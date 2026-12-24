@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:rocky:design:v0.1:project",
+  "title": "Rocky 2.0 design contract: project",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "enum": [
+        "engineering",
+        "client",
+        "content",
+        "personal",
+        "system"
+      ]
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "observation_scope": {
+      "enum": [
+        "metadata_only",
+        "metadata_and_approved_summary"
+      ]
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "project_private",
+        "owner_sensitive"
+      ]
+    },
+    "observation_enabled": {
+      "type": "boolean"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "name",
+    "domain",
+    "goal",
+    "owner_id",
+    "source_refs",
+    "observation_scope",
+    "sensitivity",
+    "observation_enabled",
+    "updated_at"
+  ]
+}

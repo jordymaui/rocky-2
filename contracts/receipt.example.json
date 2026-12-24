@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "receipt-001",
+  "task_id": "task-001",
+  "project_id": "pilot-synthetic",
+  "run_id": "run-test",
+  "outcome": "completed",
+  "summary": "Illustrative synthetic completion, not a real worker run.",
+  "artifact_refs": [
+    "fixture://result"
+  ],
+  "evidence_refs": [
+    "fixture://verification"
+  ],
+  "unresolved": [],
+  "created_at": "2026-12-24T10:01:00Z",
+  "verification": {
+    "status": "passed",
+    "method": "synthetic example",
+    "verifier_id": "fixture-author"
+  }
+}

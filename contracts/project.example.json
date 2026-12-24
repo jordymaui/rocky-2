@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1",
+  "project_id": "pilot-synthetic",
+  "name": "Synthetic pilot",
+  "domain": "engineering",
+  "goal": "Prove scoped work continuity",
+  "owner_id": "owner",
+  "source_refs": [
+    "fixture://repository"
+  ],
+  "observation_scope": "metadata_only",
+  "sensitivity": "project_private",
+  "observation_enabled": false,
+  "updated_at": "2026-12-24T10:00:00Z"
+}
