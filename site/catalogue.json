@@ -265,6 +265,48 @@
       "priority": "Must",
       "release": "R1-R3",
       "acceptance": "Failed connector, queue and restore states observable"
+    },
+    {
+      "id": "F39",
+      "title": "Embodied companion surfaces",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "The optional companion can be opened, hidden and restored on each supported surface without losing task context"
+    },
+    {
+      "id": "F40",
+      "title": "Expressive task states",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "Idle, listening, thinking, waiting and completed states reflect verified system state, with reduced motion"
+    },
+    {
+      "id": "F41",
+      "title": "Presence and quiet controls",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "Quiet hours and interruption preferences are respected and the companion can be dismissed immediately"
+    },
+    {
+      "id": "F42",
+      "title": "Consistent character voice",
+      "priority": "Should",
+      "release": "R4-R5",
+      "acceptance": "An auditioned voice stays intelligible, supports interruption and matches the character without implying a live microphone when inactive"
+    },
+    {
+      "id": "F43",
+      "title": "Whole-life goal coordination",
+      "priority": "Should",
+      "release": "R3-R5",
+      "acceptance": "A goal can span approved work and life sources with explicit ownership, permissions and checked outcomes"
+    },
+    {
+      "id": "F44",
+      "title": "Spatial working context",
+      "priority": "Could",
+      "release": "R5",
+      "acceptance": "Selecting a spatial object identifies its source and available actions; equivalent keyboard-accessible 2D controls remain available"
     }
   ],
   "uses": [

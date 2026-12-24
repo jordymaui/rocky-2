@@ -10,9 +10,11 @@ Rocky 2.0 is a public design and build programme for a persistent personal AI sy
 
 **[Open Rocky 2.0](https://rocky-2.vercel.app/)**
 
-Eight explorable views bring the blueprint to life with the JordyMaui identity: connections, device concepts, specialist roles, memory and trust, glasses and voice, daily walkthroughs and the complete feature catalogue. All activity is simulated. The preview does not connect to devices, accounts, models, microphones or cameras.
+Ten explorable views bring the blueprint to life with the JordyMaui identity: connections, device concepts, specialist roles, memory and trust, glasses and voice, daily walkthroughs and the complete feature catalogue. Meet the branded five-limbed companion, try the optional on-page widget, and rotate the spatial workspace. All activity is simulated. The preview does not connect to devices, accounts, models, microphones or cameras.
 
 The site is built from `site/` using `npm run build`, with GitHub-connected deployment on Vercel. [Interface design and delivery notes](docs/05-interface-design.md).
+
+[Companion, voice and spatial vision](docs/06-companion-and-spatial-vision.md).
 
 ## The idea
 
@@ -37,7 +39,7 @@ flowchart TD
 
 1. [Product thesis and 14 use cases](docs/01-product-thesis.md)
 2. [Architecture and operating model](docs/02-architecture.md)
-3. [38 features, staged roadmap and 12 build tickets](docs/03-build-roadmap.md)
+3. [44 features, staged roadmap and 12 build tickets](docs/03-build-roadmap.md)
 4. [Evidence, assumptions and open decisions](docs/04-evidence-and-decisions.md)
 5. [Synthetic data contracts](contracts/README.md)
 

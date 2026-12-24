@@ -161,3 +161,17 @@ Plan by evidence gates, not an artificial launch date. R1 is one focused integra
 **What can begin immediately:** implement the source-neutral ledger and fixtures from this packet in an isolated local project, then connect the chosen source. **What must wait for actual access:** installing PC hooks, pairing devices, authenticating new services and proving real voice. **What is deliberately not enabled:** continuous recording, automatic financial actions, unrestricted external publishing, public Gateway access and silent paid fallback.
 
 The first milestone is not “we have a Jarvis app.” It is: **the user works normally in Codex, leaves the PC, and Rocky accurately knows what happened and what to do next.**
+
+
+## Companion and spatial expansion
+
+The initial 38-feature catalogue is extended to 44 features. These additions preserve the whole-life companion ambition beyond the engineering pilot. The website demonstrates presentation, not deployed services.
+
+| ID | Feature | Release | Acceptance |
+| --- | --- | --- | --- |
+| F39 | Embodied companion surfaces | R4 | The optional companion can be opened, hidden and restored on each supported surface without losing task context |
+| F40 | Expressive task states | R4 | Idle, listening, thinking, waiting and completed states reflect verified system state, with reduced motion |
+| F41 | Presence and quiet controls | R4 | Quiet hours and interruption preferences are respected and the companion can be dismissed immediately |
+| F42 | Consistent character voice | R4-R5 | An auditioned voice stays intelligible, supports interruption and matches the character without implying a live microphone when inactive |
+| F43 | Whole-life goal coordination | R3-R5 | A goal can span approved work and life sources with explicit ownership, permissions and checked outcomes |
+| F44 | Spatial working context | R5 | Selecting a spatial object identifies its source and available actions; equivalent keyboard-accessible 2D controls remain available |

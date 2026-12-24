@@ -15,14 +15,25 @@
 <a class="skip" href="#main">Skip to content</a>
 <aside class="sidebar" id="sidebar">
 <a class="wordmark" href="#vision" aria-label="Rocky 2.0 home">ROCKY<span>2.0</span></a>
-<p class="rail-caption">A PERSONAL AI SYSTEM</p>
+<p class="rail-caption">A PERSONAL AI COMPANION</p>
 <nav aria-label="Explore Rocky" id="navigation"></nav>
 <div class="rail-bottom"><a href="https://github.com/jordymaui/rocky-2" target="_blank" rel="noopener" class="source-link">Explore the source <span aria-hidden="true">↗</span></a><a class="maui" href="https://github.com/jordymaui" target="_blank" rel="noopener"><img src="assets/palm-night.svg" alt="" width="23" height="25"><span>A JORDYMAUI PROJECT</span></a></div>
 </aside>
 <div class="workspace">
-<header class="topbar"><button id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation"></button><div class="breadcrumb"><span>ROCKY 2.0</span><span class="slash">/</span><span id="page-name">The vision</span></div><div class="top-actions"><span class="preview-label">Interactive blueprint</span><button id="motion-toggle" class="icon-button" aria-label="Pause animations" aria-pressed="false"></button><a href="https://github.com/jordymaui/rocky-2" target="_blank" rel="noopener" class="github-link" aria-label="View GitHub repository"></a></div></header>
+<header class="topbar"><button id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation"></button><div class="breadcrumb"><span>ROCKY 2.0</span><span class="slash">/</span><span id="page-name">The vision</span></div><div class="top-actions"><button id="bring-rocky" class="bring-rocky" hidden>Show Rocky</button><span class="preview-label">Interactive blueprint</span><button id="motion-toggle" class="icon-button" aria-label="Pause animations" aria-pressed="false"></button><a href="https://github.com/jordymaui/rocky-2" target="_blank" rel="noopener" class="github-link" aria-label="View GitHub repository"></a></div></header>
 <main id="main" tabindex="-1"></main>
 <footer class="footer"><span>Built around a person. Not a provider.</span><span>DESIGN PREVIEW · NO LIVE CONNECTIONS</span></footer>
+</div>
+<div class="companion-widget" id="companion-widget">
+<section id="companion-panel" class="companion-panel" aria-label="Rocky character preview" hidden>
+<div class="companion-panel-header"><div><strong>Rocky here, friend.</strong><span>CHARACTER PREVIEW · SILENT</span></div><button id="companion-close" aria-label="Close companion panel">×</button></div>
+<div class="widget-character"><i class="sonar-ring" aria-hidden="true"></i><img id="widget-body" src="assets/rocky-character-v1.png" alt="Rocky offering a fist bump" width="1254" height="1254"></div>
+<p id="companion-reply" aria-live="polite">Five limbs. One human friend. What we build next?</p>
+<div class="reaction-buttons"><button data-reaction="bump" aria-pressed="false">Fist bump</button><button data-reaction="think" aria-pressed="false">Thinking</button><button data-reaction="done" aria-pressed="false">Good good good</button></div>
+<a class="companion-tour" href="#companion">Explore the companion vision →</a>
+<div class="companion-panel-foot"><span>Scripted reactions, not live AI.</span><button id="companion-dismiss">Tuck away</button></div>
+</section>
+<button id="companion-launcher" class="companion-launcher" aria-label="Open Rocky companion" aria-controls="companion-panel" aria-expanded="false"><img src="assets/rocky-character-v1.png" width="1254" height="1254" alt=""><span>Rocky here.</span></button>
 </div>
 <div id="announcer" class="sr-only" aria-live="polite"></div>
 <noscript><p class="noscript">This interactive preview needs JavaScript. <a href="https://github.com/jordymaui/rocky-2">Read the complete design on GitHub.</a></p></noscript>
