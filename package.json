@@ -4,7 +4,8 @@
   "private": true,
   "description": "Rocky 2.0 public design and synthetic contracts",
   "scripts": {
-    "test": "node scripts/validate-contracts.cjs"
+    "test": "node scripts/validate-contracts.cjs",
+    "build": "node scripts/build-site.cjs"
   },
   "devDependencies": {
     "ajv": "8.17.1"

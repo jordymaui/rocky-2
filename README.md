@@ -4,7 +4,15 @@
 
 Rocky 2.0 is a public design and build programme for a persistent personal AI system: a coordinator that understands selected work, keeps useful memory, delegates bounded jobs and returns verified outcomes.
 
-> **Status: design edition 0.1.** This repository contains the product thesis, architecture, roadmap and synthetic contracts. It is not an installable Jarvis application. No live monitoring, device control or voice is enabled by cloning it.
+> **Status: design edition 0.1.** This repository contains the product thesis, architecture, roadmap and synthetic contracts. It is not an installable Jarvis application. A public interactive design preview is available. No live monitoring, device control or voice is enabled by cloning it.
+
+## Explore the interactive preview
+
+**[Open Rocky 2.0](https://rocky-2.vercel.app/)**
+
+Eight explorable views bring the blueprint to life with the JordyMaui identity: connections, device concepts, specialist roles, memory and trust, glasses and voice, daily walkthroughs and the complete feature catalogue. All activity is simulated. The preview does not connect to devices, accounts, models, microphones or cameras.
+
+The site is built from `site/` using `npm run build`, with GitHub-connected deployment on Vercel. [Interface design and delivery notes](docs/05-interface-design.md).
 
 ## The idea
 

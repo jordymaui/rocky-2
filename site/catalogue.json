@@ -1,0 +1,356 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "title": "Project registry and aliases",
+      "priority": "Must",
+      "release": "R0",
+      "acceptance": "Correct source and scope resolved from stable ID"
+    },
+    {
+      "id": "F02",
+      "title": "Connection inventory",
+      "priority": "Must",
+      "release": "R0",
+      "acceptance": "Each connection has owner, scope and tested status"
+    },
+    {
+      "id": "F03",
+      "title": "Event identity and provenance",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Source time and receipt time retained"
+    },
+    {
+      "id": "F04",
+      "title": "Read-only GitHub reconciliation",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Selected PR/check/commit state matches source"
+    },
+    {
+      "id": "F05",
+      "title": "PC lifecycle observer",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Actual client emits scoped events without blocking coding"
+    },
+    {
+      "id": "F06",
+      "title": "Offline event queue",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Restart and reconnection preserve accepted events"
+    },
+    {
+      "id": "F07",
+      "title": "Deduplication",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Replays do not duplicate work or summaries"
+    },
+    {
+      "id": "F08",
+      "title": "Source freshness",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Stale/disconnected state is explicit"
+    },
+    {
+      "id": "F09",
+      "title": "Source-linked project answers",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Every factual status has evidence or says unknown"
+    },
+    {
+      "id": "F10",
+      "title": "Completed/open/blocked distinction",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Stopped sessions are not labelled completed tasks"
+    },
+    {
+      "id": "F11",
+      "title": "Scope pause and exclusion",
+      "priority": "Must",
+      "release": "R1",
+      "acceptance": "Excluded project produces no outbound payload"
+    },
+    {
+      "id": "F12",
+      "title": "Compact session handoff",
+      "priority": "Should",
+      "release": "R1",
+      "acceptance": "Goal, decisions, outcome and next action saved selectively"
+    },
+    {
+      "id": "F13",
+      "title": "Canonical task ledger",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "One owner and durable lifecycle per task"
+    },
+    {
+      "id": "F14",
+      "title": "Isolated worker execution",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "No unintended mutation of active user checkout"
+    },
+    {
+      "id": "F15",
+      "title": "Runtime/auth route receipt",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "Intended route recorded; no silent fallback"
+    },
+    {
+      "id": "F16",
+      "title": "Acceptance checks",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "Failed checks prevent completed status"
+    },
+    {
+      "id": "F17",
+      "title": "Cancellation and timeout",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "Known active process status after stop request"
+    },
+    {
+      "id": "F18",
+      "title": "Budget and concurrency limits",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "Limits enforced outside the model"
+    },
+    {
+      "id": "F19",
+      "title": "Memory writeback",
+      "priority": "Must",
+      "release": "R2",
+      "acceptance": "Fresh session retrieves verified outcome"
+    },
+    {
+      "id": "F20",
+      "title": "Model comparison harness",
+      "priority": "Should",
+      "release": "R2",
+      "acceptance": "Same representative tasks, comparable cost and quality"
+    },
+    {
+      "id": "F21",
+      "title": "Claude worker adapter",
+      "priority": "Should",
+      "release": "R2",
+      "acceptance": "Supported route and entitlement proved first"
+    },
+    {
+      "id": "F22",
+      "title": "Unified activity view",
+      "priority": "Should",
+      "release": "R2",
+      "acceptance": "Observation, action and verification are distinguishable"
+    },
+    {
+      "id": "F23",
+      "title": "Private remote interface",
+      "priority": "Must",
+      "release": "R3",
+      "acceptance": "Cellular access succeeds; unapproved identity denied"
+    },
+    {
+      "id": "F24",
+      "title": "Device capability registry",
+      "priority": "Must",
+      "release": "R3",
+      "acceptance": "Availability does not imply unsupported GUI access"
+    },
+    {
+      "id": "F25",
+      "title": "Phone voice",
+      "priority": "Must",
+      "release": "R3",
+      "acceptance": "Correct context, readback and interruption tested"
+    },
+    {
+      "id": "F26",
+      "title": "Voice action confirmation",
+      "priority": "Must",
+      "release": "R3",
+      "acceptance": "Consequential action tied to exact authenticated approval"
+    },
+    {
+      "id": "F27",
+      "title": "Cross-client continuity",
+      "priority": "Must",
+      "release": "R3",
+      "acceptance": "Same task state, not accidental duplicate session"
+    },
+    {
+      "id": "F28",
+      "title": "Calendar and commitments",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "Confirmed sources, no fabricated appointments"
+    },
+    {
+      "id": "F29",
+      "title": "Content-production state",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "Asset and publication states reconciled separately"
+    },
+    {
+      "id": "F30",
+      "title": "Client workspace boundaries",
+      "priority": "Must",
+      "release": "R4",
+      "acceptance": "Cross-client retrieval/write tests pass"
+    },
+    {
+      "id": "F31",
+      "title": "Personal-admin workflows",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "One useful workflow passes end to end"
+    },
+    {
+      "id": "F32",
+      "title": "Finance read-only workspace",
+      "priority": "Could",
+      "release": "R4",
+      "acceptance": "Explicit data scope and provider handling policy"
+    },
+    {
+      "id": "F33",
+      "title": "Memory correction/export/delete",
+      "priority": "Must",
+      "release": "R1-R4",
+      "acceptance": "Correction reaches live view and derived index"
+    },
+    {
+      "id": "F34",
+      "title": "Proactive suggestions",
+      "priority": "Should",
+      "release": "R4",
+      "acceptance": "Useful triggers, quiet hours and dismissal feedback"
+    },
+    {
+      "id": "F35",
+      "title": "Glasses microphone/playback",
+      "priority": "Could",
+      "release": "R5",
+      "acceptance": "Physical-device route and lifecycle tests pass"
+    },
+    {
+      "id": "F36",
+      "title": "Custom wake activation",
+      "priority": "Could",
+      "release": "R5",
+      "acceptance": "Supported API, false-trigger and battery evidence"
+    },
+    {
+      "id": "F37",
+      "title": "Requested visual assistance",
+      "priority": "Could",
+      "release": "R5",
+      "acceptance": "Explicit capture, retention and destination controls"
+    },
+    {
+      "id": "F38",
+      "title": "Health/restore dashboard",
+      "priority": "Must",
+      "release": "R1-R3",
+      "acceptance": "Failed connector, queue and restore states observable"
+    }
+  ],
+  "uses": [
+    {
+      "id": "U01",
+      "title": "Continue the PC project from the phone",
+      "priority": "P0",
+      "body": "**Situation:** the user leaves the PC after a Codex session and asks what remains. **Inputs:** selected repository, recent session receipt, branch, checks and open task. **Behaviour:** Rocky explains completed work, outstanding decisions, unpushed changes and the next useful action. **Action:** open the right project or queue a clearly bounded follow-up. **Proof:** answer cites the relevant commit/session receipt and says when the PC last reported. **Failure:** if the PC is offline, show the last known state rather than claiming live knowledge. **Boundary:** do not resume or take over an active Codex thread silently."
+    },
+    {
+      "id": "U02",
+      "title": "Keep a project current without a catch-up message",
+      "priority": "P0",
+      "body": "**Trigger:** a selected commit, pull request, check result or local session completion arrives. **Behaviour:** reconcile facts and propose a concise project update; store the confirmed event and derived summary. **Proof:** duplicates do not create duplicate tasks, a failed check is not promoted to success, and a reverted change supersedes the earlier status. **Boundary:** observation access does not grant permission to edit code or publish updates elsewhere."
+    },
+    {
+      "id": "U03",
+      "title": "Delegate a bounded engineering change",
+      "priority": "P0/P1",
+      "body": "**Request:** \u201cFix the broken filter and show me it working.\u201d **Behaviour:** resolve project, acceptance criteria and owner; create an isolated workspace; dispatch an eligible worker; run the relevant tests and inspect the real interaction where necessary. **Output:** reviewed change, evidence, unresolved concerns and durable project update. **Boundary:** merge and deployment obey the project's established rules. **Failure:** a stalled worker returns a truthful blocker; another worker does not start modifying the same checkout concurrently."
+    },
+    {
+      "id": "U04",
+      "title": "Daily coordination across commitments",
+      "priority": "P1",
+      "body": "**Trigger:** the chosen morning window or an explicit \u201cwhat matters today?\u201d **Inputs:** calendar, active commitments and project blockers, only from connected sources. **Behaviour:** recommend a small priority set grounded in deadlines and user decisions. **Proof:** completed work stays closed and a conflicting appointment is surfaced. **Boundary:** no automatic calendar reshuffling or messages to other people without the applicable authority. A missing calendar connection is visible, not filled in from inference."
+    },
+    {
+      "id": "U05",
+      "title": "Client delivery preparation",
+      "priority": "P1",
+      "body": "**Situation:** a deliverable is approaching for an authorised client. **Behaviour:** retrieve the correct brief, current source material and brand constraints; draft the deliverable; run its project-specific checks; prepare a reviewable package. **Proof:** sources are current, required assets exist and the intended destination is correct. **Boundary:** client workspaces remain separated; personal finance and another client's material never enter the prompt merely because they share the same coordinator."
+    },
+    {
+      "id": "U06",
+      "title": "Content and show production",
+      "priority": "P1",
+      "body": "**Situation:** A show or personal-brand project moves from idea to production to release. **Behaviour:** retain ideas, associate assets with the correct episode, prepare shot lists, track edit versions and publication evidence. **Proof:** filmed, edited, uploaded and published are separate states. **Boundary:** large assets stay in existing approved storage; the event system stores references, not video copies. Publishing remains its own permitted action, not an automatic side effect of creating a draft."
+    },
+    {
+      "id": "U07",
+      "title": "Research that becomes usable knowledge",
+      "priority": "P1",
+      "body": "**Request:** investigate a topic or evaluate a tool. **Behaviour:** gather dated evidence, separate established capability from promises, create a concise recommendation, and save only durable conclusions to the relevant project. **Proof:** source links and open uncertainties survive the handoff. **Boundary:** new research does not silently overturn a user's prior decision; a proposed change is labelled as such."
+    },
+    {
+      "id": "U08",
+      "title": "Personal administration",
+      "priority": "P1",
+      "body": "**Examples:** travel preparation, renewal tracking, parcel follow-up, appointment preparation and document organisation. **Behaviour:** assemble the relevant records, identify missing information and prepare the next step. **Proof:** confirmed bookings and payments are distinguished from quotes or plans. **Boundary:** buying, cancelling, signing or sending is separate from research and drafting. The assistant does not need blanket access to the whole email account for every task."
+    },
+    {
+      "id": "U09",
+      "title": "Money and company administration",
+      "priority": "P2 or separately scoped P1",
+      "body": "**Behaviour:** read authorised statements or accounting records, reconcile known obligations, prepare reports and flag missing evidence. **Proof:** figures link to source records and data dates. **Boundary:** no autonomous trading, payments or tax filing in the initial release. Financial data should have a stricter workspace and provider policy than a public website project. This is workflow design, not financial or tax advice."
+    },
+    {
+      "id": "U10",
+      "title": "Voice capture and conversational control",
+      "priority": "P1",
+      "body": "**Request:** \u201cSave this idea to the episode,\u201d or \u201cwhat did we finish on the PC?\u201d **Behaviour:** identify the intended project, capture the request, return the actual result and let the user interrupt or stop. **Proof:** the saved note can be read back from the correct destination. **Boundary:** a recognised voice or wake phrase is not authentication. A misunderstood project name must not redirect a write."
+    },
+    {
+      "id": "U11",
+      "title": "Remote device action",
+      "priority": "P1",
+      "body": "**Request:** run an approved check on a named machine, locate a file in an allowed folder, or start a known export. **Behaviour:** target the correct device and capability, show queued/running/blocked states and return evidence. **Proof:** output exists on the intended machine and replay does not repeat a completed action. **Boundary:** background execution and interactive desktop control are different permissions and different tests."
+    },
+    {
+      "id": "U12",
+      "title": "Glasses assistance while out",
+      "priority": "P2",
+      "body": "**Behaviour:** use the phone as the authorised bridge to glasses audio, and eventually a requested visual snapshot where supported. **Proof:** actual glasses microphone selection, playback, interruption, locked-phone behaviour and battery impact are measured on the real devices. **Boundary:** no always-on camera or ambient audio collection. Normal media import remains separate from live camera APIs. Experimental SDK functions are not treated as shippable production features."
+    },
+    {
+      "id": "U13",
+      "title": "System operations above the projects",
+      "priority": "P0/P1",
+      "body": "**Trigger:** stale connector, failed backup, queue backlog, worker limit or device disconnect. **Behaviour:** detect, record and resolve known low-risk issues within authority; otherwise raise one useful blocker. **Proof:** a recovery action is read back and the incident closes only after a successful check. **Boundary:** do not let an agent grant itself more permissions, reset application state or change provider billing to solve an inconvenient failure."
+    },
+    {
+      "id": "U14",
+      "title": "Personal reflection and commitments",
+      "priority": "P2",
+      "body": "**Behaviour:** help with routines, journaling and decisions when invited, using user-stated goals rather than inferring psychological diagnoses. **Proof:** preferences and commitments are editable and retain their original context. **Boundary:** sensitive reflection stays in a private scope and does not appear in client briefs, shared channels or generic daily dashboards."
+    }
+  ]
+}

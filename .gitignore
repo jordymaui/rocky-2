@@ -9,3 +9,8 @@ node_modules/
 *.sqlite*
 private/
 credentials/
+
+.vercel/
+dist/
+.preview-evidence/
+.vercel

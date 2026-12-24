@@ -1,0 +1,7 @@
+Rocky 2.0 preview presentation assets
+
+The palm and Maui Creative Display web fonts are supplied JordyMaui / Maui Creative brand assets, used for this project at the owner's request. They are not offered under an open-source licence or for unrelated redistribution. The original design masters remain with their owner. Source identity: Maui Creative shared identity, snapshot 31ec26d, as held in the JordyMaui brand kit.
+
+Public Sans and Pinyon Script are distributed under their accompanying SIL Open Font Licence files.
+
+The Rocky polyhedron, device illustrations and interface icon drawings are project-specific SVG/CSS artwork. Hardware and provider names describe the proposed integrations; no affiliation or endorsement is implied. The glasses illustration is conceptual, not an exact hardware model.
