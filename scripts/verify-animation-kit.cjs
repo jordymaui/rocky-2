@@ -143,6 +143,75 @@ async function playbackDurations() {
   return { held: times[1] - times[0], normal: times[2] - times[1] };
 }
 
+// Control display time so a slow runner cannot hide a shortened or repeated hold.
+async function verifyResume(page, check) {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.reload();
+  await page.waitForSelector('#kit-play:enabled');
+  await page.clock.pauseAt(new Date(start.getTime() + 60000));
+  const press = () => page.locator('#kit-play').evaluate(button => button.click());
+  const state = async (label, frame, playing) => {
+    const actual = await page.evaluate(() => [
+      Number(document.querySelector('#kit-scrub').value) + 1,
+      document.querySelector('#kit-play').getAttribute('aria-label')
+    ]);
+    check(label + ' (' + actual.join(', ') + ')',
+      actual[0] === frame && actual[1] === (playing ? 'Pause animation' : 'Play animation'));
+  };
+  await page.evaluate(() => {
+    const el = id => document.getElementById('kit-' + id);
+    el('loop').click();
+    el('speed').value = '0.5';
+    el('speed').dispatchEvent(new Event('change'));
+    el('strip').children[23].click();
+    el('hold').value = '8';
+    el('hold').dispatchEvent(new Event('change'));
+    el('strip').children[22].click();
+    el('play').click();
+  });
+  // One normal tick and eight held ticks at 6 fps take 1,500 ms.
+  await page.clock.runFor(500);
+  await state('final drawing still playing', 24, true);
+  await press();
+  await page.clock.fastForward(2000);
+  await state('paused on final drawing', 24, false);
+  await press();
+  await state('resume stays on final drawing', 24, true);
+  await page.clock.runFor(960);
+  await state('remaining hold respected', 24, true);
+  await page.clock.runFor(80);
+  await state('one-shot finishes without repeating hold', 24, false);
+  await press();
+  await state('replay starts at the first drawing', 1, true);
+
+  // On a fresh 8-tick hold spend three ticks at 6 fps and three more at
+  // 12 fps. Time in the background and duplicate visibility events cost zero.
+  await page.evaluate(() => {
+    document.querySelector('#kit-strip').children[23].click();
+    document.querySelector('#kit-play').click();
+  });
+  await page.clock.runFor(500);
+  await page.locator('#kit-speed').evaluate(select => {
+    select.value = '1';
+    select.dispatchEvent(new Event('change'));
+  });
+  await page.clock.runFor(250);
+  const visible = value => page.evaluate(show => {
+    if (show) delete document.hidden;
+    else Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, value);
+  await visible(false);
+  await page.clock.fastForward(5000);
+  await visible(true);
+  await page.clock.runFor(130);
+  await state('resumed at the new speed with time left', 24, true);
+  await page.clock.runFor(80);
+  await state('only the remaining two ticks played', 24, false);
+}
+
 // The checkerboard is behind the transparent canvas. Measure the actual
 // silhouette across the timeline, independent of the stage's aspect ratio.
 async function displacement(canvas, moving) {
@@ -395,7 +464,16 @@ async function verify(browser, width, height) {
     check('phone selects frame 23', await scrub.inputValue() === '22');
     await hold.selectOption('4');
     await downloadKit({ motion: 'idle', size: 256, fps: 6, flip: false, loop: true, holds: { 22: 4 } }, true);
+    await speed.selectOption('1');
+    await el('#kit-size').selectOption('384');
+    for (const motion of ['wave', 'walk', 'ball']) {
+      await el('[data-motion="' + motion + '"]').click();
+      await seek(23);
+      const holds = motion === 'wave' ? { [drawing]: 3 } : {};
+      await downloadKit({ motion, size: 384, fps: 12, flip: false, loop: true, holds }, true);
+    }
   }
+  if (width === 1440 || width === 390) await verifyResume(page, check);
   await page.close();
 }
 

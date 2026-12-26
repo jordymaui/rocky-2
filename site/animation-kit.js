@@ -16,6 +16,7 @@ const distance = {idle: 0, wave: 0, walk: 1.024 / 3.78, ball: 2 * Math.PI * 1.59
 let travel = false, onion = false;
 let motion = 'wave', frame = 0, fps = 12, loop = true, flip = false, grid = false;
 let playing = false, raf, last;
+let pausedTicks = 0, finished = false;
 
 function paint(context, sheet, index, size, mirror = false) {
   context.save();
@@ -155,6 +156,7 @@ function tick(time) {
       elapsed -= holds[frame];
       last += holds[frame] * interval;
       if (!loop && frame === count - 1) {
+        finished = true;
         play(false);
         return;
       }
@@ -165,22 +167,38 @@ function tick(time) {
   raf = requestAnimationFrame(tick);
 }
 
-function play(active) {
+// Keep the fraction of the current hold already shown, in exposure ticks.
+// Pausing between paints must preserve the drawing the user actually saw.
+function suspendClock() {
   cancelAnimationFrame(raf);
+  if (last === undefined) return;
+  const spent = Math.max(0, performance.now() - last) * fps / 1000;
+  pausedTicks = Math.min(spent, timings.get(motion)[frame]);
+  last = undefined;
+}
+
+function resumeClock() {
+  if (!playing || document.hidden || last !== undefined) return;
+  last = performance.now() - pausedTicks * 1000 / fps;
+  raf = requestAnimationFrame(tick);
+}
+
+function play(active, startFrame) {
+  suspendClock();
+  if (startFrame !== undefined || (active && finished)) {
+    frame = startFrame ?? 0;
+    pausedTicks = 0;
+    finished = false;
+  }
   playing = active;
   get('play').classList.toggle('playing', playing);
   get('play').setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
-  if (playing) {
-    if (frame === count - 1 && !loop) frame = 0;
-    last = performance.now();
-    raf = requestAnimationFrame(tick);
-  }
+  resumeClock();
   redraw();
 }
 
 function seek(index) {
-  frame = (index + count) % count;
-  play(false);
+  play(false, (index + count) % count);
 }
 
 function choose(button) {
@@ -190,11 +208,10 @@ function choose(button) {
   get('travel').hidden = !distance[motion];
   showDistance();
   stage.setAttribute('aria-label', 'Orange test robot, ' + button.textContent.toLowerCase());
-  frame = 0;
   get('strip').scrollLeft = 0;
   thumbnails();
+  play(!reduced.matches, 0);
   showTiming();
-  play(!reduced.matches);
 }
 
 function toggle(id, callback) {
@@ -276,21 +293,22 @@ async function start() {
   get('next').onclick = () => seek(frame + 1);
   get('scrub').oninput = event => seek(Number(event.target.value));
   get('speed').onchange = event => {
+    suspendClock();
     fps = 12 * Number(event.target.value);
     showTiming();
-    last = performance.now();
+    resumeClock();
   };
   const hold = get('hold');
   // Freeze the selected drawing before the native picker opens on a phone.
   hold.onfocus = hold.onpointerdown = () => { if (playing) play(false); };
   hold.onchange = () => {
     timings.get(motion)[frame] = Number(hold.value);
-    play(false);
+    seek(frame);
     showTiming();
   };
   get('reset-timing').onclick = () => {
     timings.get(motion).fill(1);
-    play(false);
+    seek(frame);
     showTiming();
     hold.focus({ preventScroll: true });
   };
@@ -319,12 +337,8 @@ async function start() {
   get('still').onclick = () => save(true);
   reduced.addEventListener('change', event => { if (event.matches) play(false); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelAnimationFrame(raf);
-    else if (playing) {
-      // Returning to the last held drawing must not restart a one-shot clip.
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    }
+    if (document.hidden) suspendClock();
+    else resumeClock();
   });
   document.addEventListener('keydown', event => {
     if (event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey) return;
