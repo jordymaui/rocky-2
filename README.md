@@ -6,6 +6,12 @@ Rocky 2.0 is a public design and build programme for a persistent personal AI sy
 
 > **Status: design edition 0.1.** This repository contains the product thesis, architecture, roadmap and synthetic contracts. It is not an installable Jarvis application. A public interactive design preview is available. No live monitoring, device control or voice is enabled by cloning it.
 
+## Start here: understand the existing Rocky
+
+**[Rocky 1.0 brief](ROCKY-1.0.md)** explains the companion that already exists: identity, OpenClaw runtime, memory, capabilities, working rules and current limits. Read it before extending the 2.0 vision. It is a public-safe context handoff, not a private memory export or live integration.
+
+Coding-agent entry points: [AGENTS.md](AGENTS.md) for Codex and other collaborators, [CLAUDE.md](CLAUDE.md) for Claude.
+
 ## Explore the interactive preview
 
 **[Open Rocky 2.0](https://rocky-2.vercel.app/)**
