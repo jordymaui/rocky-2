@@ -1,0 +1,26 @@
+/* Attach the brand mark to the square art box independently of its page crop.
+   The source for the silhouette is the same vector file used by the masthead. */
+.rock-plate{display:block;position:relative;aspect-ratio:1;isolation:isolate;--x:48.3%;--y:42.5%;--w:9.3%;--angle:-6deg}
+.rock-plate>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.rock-plate[data-art=shell]{--x:47.9%;--y:49.5%;--w:8.5%}
+.rock-plate[data-placement=arm]{--x:85.5%;--y:25.15%;--w:6.05%;--angle:23deg}
+.rock-plate[data-placement=arm][data-art=shell]{--x:64.35%;--y:39.85%;--w:5.8%;--angle:-10deg}
+.rock-plate[data-art=stone]::after,.rock-plate[data-art=stone]::before{display:none}
+.rock-plate::after,.rock-plate::before{
+  content:"";pointer-events:none;position:absolute;left:var(--x);top:var(--y);
+  width:var(--w);aspect-ratio:132/145;transform:translate(-50%,-50%) rotate(var(--angle));
+  z-index:1;
+}
+.rock-plate::before{
+  width:calc(var(--w) * 2);
+  background:url(assets/veins.svg) center / 100% 100% no-repeat;
+  mix-blend-mode:multiply;opacity:.78;
+}
+.rock-plate::after{
+  -webkit-mask:url(assets/palm-maui-blue.svg) center / 100% 100% no-repeat;
+  mask:url(assets/palm-maui-blue.svg) center / 100% 100% no-repeat;
+  background:url(assets/veins.svg) center / 200% 200% no-repeat,
+    linear-gradient(110deg,#ffefbd 12%,#ffe3a2 39%,#deb667 40%,#f2d698 71%,#ffebb7 72%);
+  opacity:.88;
+}
+.rock-plate[data-art=cobalt]::after{opacity:.77;filter:saturate(.36)}

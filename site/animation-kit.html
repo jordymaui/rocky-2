@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>Animation kit · Rocky 2.0</title>
+  <meta name="description" content="Explore the animation tools for Rocky 2.0 using an original test rig. Preview and export transparent 2D sprite sheets.">
+  <link rel="icon" type="image/svg+xml" href="assets/palm-maui-blue.svg">
+  <link rel="preload" href="assets/MauiCreativeDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="animation-kit.css">
+  <script type="module" src="animation-kit.js"></script>
+</head>
+<body>
+  <header><nav><a class="logo" href="./"><img src="assets/palm-maui-blue.svg" width="30" height="35" alt="">JORDYMAUI</a>
+    <a class="return" href="./#character"><span aria-hidden="true">←</span> Meet Rocky</a></nav></header>
+  <main>
+    <div class="heading">
+      <div><div class="eyebrow">ROCKY 2.0 &nbsp; / &nbsp; MOTION LAB</div><h1>ANIMATION <i>KIT.</i></h1></div>
+      <p>Test timing and export transparent sprites. The orange robot is a stand-in for checking movement.</p>
+    </div>
+    <div class="workspace">
+      <section class="viewer" aria-label="Sprite preview">
+        <div class="stage" id="kit-surface">
+          <div class="stamp"><span id="kit-name">Test rig 01</span> / <span id="kit-title">Wave</span></div>
+          <button type="button" id="kit-grid" aria-label="Show transparency grid" aria-pressed="false" title="Transparency grid"><span></span></button>
+          <canvas id="kit-stage" width="768" height="768" role="img" aria-label="Orange test robot"></canvas>
+          <div id="kit-loading" role="status">Loading frames…</div>
+        </div>
+        <div class="transport">
+          <button type="button" id="kit-play" aria-label="Play animation" title="Play or pause" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3 21 12 6 21Z"/><path class="pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
+          <button type="button" id="kit-prev" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M5 5H7V19H5ZM18 5 8 12 18 19Z"/></svg></button>
+          <button type="button" id="kit-next" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M19 5H17V19H19ZM6 5 16 12 6 19Z"/></svg></button>
+          <input type="range" id="kit-scrub" aria-label="Frame" min="0" max="23" value="0" step="1" disabled>
+          <span id="kit-frame">01 / 24</span>
+        </div>
+        <div id="kit-strip" role="group" aria-label="Frame thumbnails"></div>
+      </section>
+      <section class="controls" aria-label="Motion controls">
+        <h2>Motion</h2>
+        <div class="moves" role="group" aria-label="Choose a clip">
+          <button type="button" data-motion="idle" aria-pressed="false"><canvas width="120" height="120"></canvas>Idle</button>
+          <button type="button" data-motion="wave" aria-pressed="true"><canvas width="120" height="120"></canvas>Wave</button>
+          <button type="button" data-motion="walk" aria-pressed="false"><canvas width="120" height="120"></canvas>Walk</button>
+          <button type="button" data-motion="ball" aria-pressed="false"><canvas width="120" height="120"></canvas>Ball</button>
+        </div>
+        <div class="options">
+          <label>Speed <select id="kit-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+          <button type="button" id="kit-loop" aria-pressed="true">Loop</button>
+          <button type="button" id="kit-flip" aria-pressed="false">Mirror</button>
+        </div>
+        <div class="export">
+          <h2>Export</h2>
+          <label>Frame size <select id="kit-size"><option value="128">128 × 128</option><option value="256">256 × 256</option><option value="384" selected>384 × 384</option></select></label>
+          <p id="kit-info">24 frames · 12 fps · 2 seconds</p>
+          <button type="button" id="kit-download" disabled>Download sprite kit <svg viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg></button>
+          <p class="hint">ZIP with a transparent PNG sheet and JSON frame timings</p>
+          <button type="button" id="kit-still" disabled>Save current frame as PNG</button>
+          <p id="kit-status" role="status"></p>
+        </div>
+      </section>
+    </div>
+    <details><summary>How the kit works</summary>
+      <p>Each sample uses 24 views rendered from a jointed 3D test model. The player draws one flat frame at a time. In Walk and Ball, the ground moves under the subject so the clip can repeat in place.</p>
+      <p>Drag the timeline or use its arrow keys to inspect a frame. Speed changes the exported frame rate. Mirror flips the artwork. The stage, guides and ground stay out of the export.</p>
+      <p>For a sample, open the ZIP and read the JSON frame rectangles in order. Each rectangle gives the offset, size and duration of one frame. Use the loop setting to repeat the cycle or stop on the final frame.</p>
+    </details>
+  </main>
+</body>
+</html>

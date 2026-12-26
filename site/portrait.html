@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rocky · The Maui mark</title>
+  <link rel="icon" type="image/svg+xml" href="assets/palm-maui-blue.svg">
+  <link rel="stylesheet" href="portrait.css">
+  <style>
+    @font-face{font-family:Public;src:url(assets/PublicSans-Upright.ttf);font-weight:100 900;font-display:swap}
+    @font-face{font-family:Maui;src:url(assets/MauiCreativeDisplay-Black.woff2);font-weight:900;font-display:swap}
+    *{box-sizing:border-box}
+    body{margin:0;color:#091331;background:#f7f5f0;font:600 14px/1.45 Public,Arial,sans-serif}
+    header,main,nav,header a{display:flex;align-items:center;justify-content:space-between}
+    header,main{width:min(90%,1180px);margin:auto}
+    header{min-height:74px;border-bottom:1px solid #0913312e}
+    header a{gap:10px}
+    a{color:inherit;text-decoration:none}
+    .brand{font:900 22px/1 Maui,Arial,sans-serif}
+    main{gap:4%;padding:36px 0;min-height:calc(100svh - 74px)}
+    h1{margin:12px 0 20px;font:900 clamp(40px,5vw,70px)/.98 Maui,Arial,sans-serif}
+    aside{width:36%}
+    small{color:#1646c8;font-weight:800;letter-spacing:.13em}
+    p{font-size:16px;font-weight:450;color:#4c5470;text-wrap:pretty}
+    nav{gap:4px;justify-content:flex-start;margin:16px 0 0}
+    nav a,button{border:0;border-radius:50px;padding:13px 18px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+    nav a[aria-current]{background:#1646c8;color:white}
+    nav+nav{padding-top:14px;border-top:1px solid #09133126}
+    nav+nav a[aria-current]{background:#091331}
+    button{display:block;margin-top:18px;border:1px solid #09133140}
+    :focus-visible{outline:3px solid #ff943c;outline-offset:3px}
+    .window{display:grid;place-items:center;position:relative;width:min(60%,75svh);aspect-ratio:1;background:#e3ebfa;border-radius:28px;overflow:hidden}
+    .rock-plate{width:93%}
+    .window.detail .rock-plate{position:absolute;width:330%;left:50%;top:50%;transform:translate(calc(0% - var(--x)),calc(0% - var(--y)))}
+    @media(max-width:750px){
+      header{min-height:62px;font-size:13px}
+      .brand{font-size:19px;gap:7px}.brand img{width:24px}
+      main{display:block;padding:22px 0 38px;max-width:480px;min-height:0}
+      .window,aside{width:100%}.window{border-radius:17px}
+      aside{margin-top:22px}
+      h1{font-size:min(10.4vw,45px);margin:10px 0}
+      p{font-size:15px;margin:8px 0}nav{margin:13px 0 0}button{margin-top:10px}
+    }
+  </style>
+  <script defer src="portrait.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="assets/palm-maui-blue.svg" alt="" width="29" height="32">JORDYMAUI</a>
+    <a href="./#character">← Meet Rocky</a>
+  </header>
+  <main>
+    <div class="window"><div class="rock-plate" data-art="ink"><img width="1254" height="1254" alt="Rocky illustration"></div></div>
+    <aside>
+      <small>ROCKY 2.0 &nbsp; / &nbsp; STONE DETAIL</small>
+      <h1>THE MAUI MARK.</h1>
+      <p>The palm at the top of the page is set into Rocky’s stone. Follow the little cracks through the fronds.</p>
+      <nav aria-label="Placement"><a href="#ink" data-placement="front">Front plate</a><a href="#ink-arm" data-placement="arm">Raised arm</a></nav>
+      <nav aria-label="Portrait"><a href="#cobalt" data-view="cobalt">Cobalt</a><a href="#ink" data-view="ink">Ink</a><a href="#shell" data-view="shell">Ball</a></nav>
+      <button type="button" id="detail">See the mark up close</button>
+    </aside>
+  </main>
+</body>
+</html>

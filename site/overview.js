@@ -75,8 +75,8 @@ const RockyOverview = (() => {
             <g transform="rotate(-17 310 242)" fill="none" stroke="currentColor"><ellipse cx="310" cy="242" rx="294" ry="143"/><ellipse cx="310" cy="242" rx="275" ry="130" stroke-dasharray="2 7"/><circle cx="16" cy="242" r="5" fill="currentColor"/><circle cx="604" cy="242" r="4" fill="var(--paper)"/></g>
             <path fill="currentColor" d="M115 85q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17m394 288q1 20 20 21-19 1-20 21-1-20-20-21 19-1 20-21M95 138q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
           </svg>
-          <a id="ov-portrait" href="assets/rocky-character-v3.png" target="_blank" rel="noopener" aria-label="Open the full-size Rocky illustration in a new tab">
-            <img src="assets/rocky-character-v3.png" width="1254" height="1254" fetchpriority="high" alt="Rocky with five jointed limbs and deep blue mineral plates">
+          <a id="ov-portrait" href="portrait.html#cobalt" target="_blank" rel="noopener" aria-label="Open the full-size Rocky illustration in a new tab">
+            <i class="rock-plate" data-art="cobalt"><img src="assets/rocky-character-v3.png" width="1254" height="1254" fetchpriority="high" alt="Rocky with five jointed limbs and a cracked Maui palm in the deep blue stone"></i>
           </a>
         </div>
       </figure>
@@ -206,18 +206,20 @@ const RockyOverview = (() => {
             <p>Five limbs, no eyes and strong opinions about my engineering.</p>
           </div>
           <figure class="ov-model">
-            <a id="ov-character-art" href="assets/rocky-character-v3.png" target="_blank" rel="noopener" aria-label="Open the full-size Rocky portrait in a new tab">
+            <a id="ov-character-art" href="portrait.html#cobalt" target="_blank" rel="noopener" aria-label="Open the full-size Rocky portrait in a new tab">
               <svg viewBox="0 0 440 440" aria-hidden="true">
                 <circle cx="220" cy="220" r="186" fill="var(--paper)"/>
                 <circle cx="220" cy="220" r="199" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="2 6"/>
                 <path fill="currentColor" d="M67 49q1 22 22 23-21 1-22 23-1-22-22-23 21-1 22-23M38 100q0 10 10 11-10 0-10 11-1-11-11-11 10-1 11-11M379 323q1 18 18 19-17 0-18 19-1-19-18-19 17-1 18-19"/>
               </svg>
-              <img src="assets/rocky-character-v3.png" width="1254" height="1254" alt="Rocky, a five-limbed stone engineer in cobalt, raising one limb in greeting">
+              <i class="rock-plate" data-art="cobalt"><img src="assets/rocky-character-v3.png" width="1254" height="1254" alt="Rocky, a five-limbed stone engineer in cobalt, raising one limb in greeting"></i>
               <span aria-hidden="true">${icon('external')}</span>
             </a>
             <figcaption><div class="ov-colours" role="group" aria-label="Rocky artwork">
               <button data-colour="cobalt" aria-pressed="true">Cobalt</button>
-              <button data-colour="stone" aria-pressed="false">Natural stone</button>
+              <button data-colour="stone" aria-pressed="false">Stone</button>
+              <button data-colour="ink" aria-pressed="false">Ink</button>
+              <button data-colour="shell" aria-pressed="false">Ball</button>
             </div></figcaption>
           </figure>
           <div class="ov-dialogue">
@@ -241,7 +243,10 @@ const RockyOverview = (() => {
             <a href="https://www.framestore.com/work/project-hail-mary" target="_blank" rel="noopener">Framestore gallery ${icon('external')}</a>
           </div>
         </details>
-        <a class="ov-text ov-notes" href="${project}/blob/main/docs/13-character-and-voice.md" target="_blank" rel="noopener">Read the character and voice notes ${icon('external')}</a>
+        <div class="ov-kit-links">
+          <a class="ov-text ov-notes" href="animation-kit.html">Animation kit · Test rig ${icon('arrow')}</a>
+          <a class="ov-text ov-notes" href="${project}/blob/main/docs/13-character-and-voice.md" target="_blank" rel="noopener">Character and voice notes ${icon('external')}</a>
+        </div>
       </div>
     </section>
     <footer class="ov-end"><div class="ov-wrap"><a href="#overview">ROCKY <em>2.0</em></a><a href="${project}" target="_blank" rel="noopener">GitHub ${icon('external')}</a><a href="#overview">Back to top ${icon('arrow')}</a></div></footer>
@@ -264,9 +269,11 @@ const RockyOverview = (() => {
   }
 
   function scroll(fragment, first=false) {
-    const id=['system','app','trial','build','character'].includes(fragment)?fragment:'overview';
+    const portrait=['ink','shell'].includes(fragment);
+    const id=portrait?'character':['system','app','trial','build','character'].includes(fragment)?fragment:'overview';
     const target=document.getElementById(id);
     if(!target)return;
+    if(portrait)target.querySelector('[data-colour='+fragment+']').click();
     const behavior=first||document.body.classList.contains('motion-paused')?'instant':'smooth';
     if(id==='overview') window.scrollTo({top:0,behavior});
     else target.scrollIntoView({behavior});
@@ -285,10 +292,19 @@ const RockyOverview = (() => {
     mapDevice('all');
     const artwork=find('#ov-character-art'), portrait=artwork.querySelector('img');
     const colours=scope.querySelectorAll('[data-colour]');
+    const portraits={
+      cobalt:['rocky-character-v3.png','Rocky, a five-limbed stone engineer in cobalt, raising one limb in greeting'],
+      stone:['rocky-character-v2.png','Rocky in natural stone, raising one limb in greeting'],
+      ink:['rocky-ink.png','A cobalt ink portrait of Rocky with the cracked Maui palm on his front plate'],
+      shell:['rocky-shell.png','Rocky in his faceted protective ball, resting one hand against the clear shell']
+    };
     colours.forEach(button=>button.onclick=()=>{
-      const stone=button.dataset.colour==='stone';
-      artwork.href=portrait.src=stone?'assets/rocky-character-v2.png':'assets/rocky-character-v3.png';
-      portrait.alt='Rocky, a five-limbed stone engineer in '+(stone?'natural stone':'cobalt')+', raising one limb in greeting';
+      const [file,description]=portraits[button.dataset.colour];
+      const art=button.dataset.colour;
+      portrait.src='assets/'+file;
+      portrait.parentElement.dataset.art=art;
+      artwork.href=art==='stone'?'assets/'+file:'portrait.html#'+art;
+      portrait.alt=description;
       colours.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
     });
     const scenes=scope.querySelectorAll('[data-scene]');

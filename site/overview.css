@@ -43,7 +43,7 @@
 .ov-orbit,#ov-portrait{position:absolute;inset:0;width:100%;height:100%;color:var(--blue)}
 .ov-orbit g{stroke-opacity:.37}
 #ov-portrait{display:grid;place-items:center;cursor:zoom-in;border-radius:50%}
-#ov-portrait img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#ov-portrait .rock-plate{height:100%;max-width:100%}
 .ov-build{border-top:1px solid var(--line);display:flex;align-items:center;gap:clamp(30px,6vw,125px);padding:28px 0 33px}
 .ov-build-heading,.ov-signals{display:flex;align-items:center}
 .ov-build-heading{gap:14px}
@@ -155,8 +155,8 @@
 .ov-profile .ov-heading p{color:var(--soft);margin-top:16px;max-width:34em}
 .ov-model{grid-area:art;display:grid;gap:22px;justify-items:center;width:100%;align-self:start}
 #ov-character-art{display:grid;place-items:center;position:relative;width:min(100%,500px);aspect-ratio:1;cursor:zoom-in;color:var(--blue)}
-#ov-character-art>svg,#ov-character-art img{position:absolute;width:100%;height:100%;object-fit:contain}
-#ov-character-art img{width:96%;height:96%}
+#ov-character-art>svg{position:absolute;width:100%;height:100%}
+#ov-character-art .rock-plate{width:96%}
 #ov-character-art span{position:absolute;right:1%;bottom:1%;display:grid;place-items:center;background:var(--paper);border-radius:50%;height:42px;width:42px}
 #ov-character-art:hover span{background:var(--blue);color:white}
 #ov-character-art span svg{width:18px;height:18px}
@@ -164,6 +164,9 @@
 .ov-colours button{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 17px;font-weight:670;font-size:14px;letter-spacing:-.02em;border-radius:24px}
 .ov-colours button:before{content:"";width:14px;height:14px;background:var(--blue);border-radius:50%}
 .ov-colours [data-colour=stone]:before{background:#a57651}
+.ov-colours [data-colour=ink]:before{background:linear-gradient(132deg,#102e86 48%,#ffda87 49% 65%,#0a1026 66%)}
+.ov-colours [data-colour=shell]:before{background:linear-gradient(135deg,#fff7ce 19%,#c7ecff 33%,#5a82c5 77%,#fff);box-shadow:inset 0 0 0 1px #456697;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.ov-kit-links{display:flex;align-items:center;gap:0 25px;justify-content:space-between;flex-wrap:wrap}
 .ov-colours button[aria-pressed=true]{background:var(--paper);box-shadow:0 2px 5px #0a102610}
 .ov-dialogue{grid-area:talk}
 .ov-scenes{display:flex;gap:clamp(14px,2.3vw,40px);border-bottom:1px solid var(--line);margin-bottom:26px}
@@ -239,7 +242,7 @@
  .ov-profile .ov-heading h2{font-size:5.8vw}
  .ov-scenes{gap:0;justify-content:space-between}
  .ov-scenes button{font-size:13px}
- .ov-colours button{padding:0 12px;font-size:13px}
+ .ov-colours button{padding:0 10px;gap:7px;font-size:13px}
  .ov-nav .ov-wrap{min-height:70px}.ov-logo{font-size:21px;gap:8px}.ov-logo img{height:30px}.ov-nav nav{gap:20px}.ov-nav nav a,.ov-guide{font-size:13px}
  .ov-build-heading>.icon{display:none}.ov-intro{grid-template-columns:49% 51%}.ov h1{margin:18px 0}
  .ov-lede{font-size:16px}.ov-links{gap:14px;flex-wrap:wrap}.ov-links a{font-size:12px}.ov-links .ov-text{gap:6px}
@@ -340,6 +343,7 @@
  .ov-end .ov-wrap{min-height:70px;gap:12px}.ov-end a:first-child{font-size:18px}.ov-end a:not(:first-child){font-size:12px;gap:5px}
 }
 @media(max-width:380px){
+ .ov-colours button{gap:5px;padding-inline:7px}
  .ov-nav nav{gap:11px}
  .ov-nav nav a{font-size:12px}
  .ov-nav .ov-guide{padding:9px}

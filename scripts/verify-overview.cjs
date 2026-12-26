@@ -13,6 +13,37 @@ const state = {
   vercel: { commit: 'c'.repeat(40) }, checkedAt: '2026-12-26T10:15:00Z'
 };
 
+async function verifyMark(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(new URL('portrait.html#ink', base).href);
+  for (const close of [false, true]) {
+    if (close) await page.locator('#detail').click();
+    for (const position of ['front', 'arm']) {
+      await page.locator('nav [data-placement="' + position + '"]').click();
+      for (const view of ['ink', 'shell', 'cobalt']) {
+        await page.locator('nav [data-view="' + view + '"]').click();
+        const selector = '.rock-plate[data-placement="' + position + '"][data-art="' + view + '"]';
+        await page.locator(selector).evaluate(async plate => {
+          await plate.querySelector('img').decode();
+        });
+        assert.equal(await page.locator('.window.detail').count(), Number(close));
+        assert.ok(await page.locator(selector).evaluate(plate => {
+          const mark = getComputedStyle(plate, '::after');
+          const center = document.querySelector('.window').getBoundingClientRect();
+          const bounds = plate.getBoundingClientRect();
+          const x = bounds.left + parseFloat(mark.left), y = bounds.top + parseFloat(mark.top);
+          return mark.maskImage.includes('palm-maui-blue.svg') && mark.backgroundImage.includes('veins.svg') &&
+            x > center.left && x < center.right && y > center.top && y < center.bottom &&
+            document.documentElement.scrollWidth <= innerWidth;
+        }));
+        passed.push('Portrait ' + view + ' ' + position + ' zoom ' + close);
+      }
+    }
+  }
+  await page.close();
+}
+
 async function verify(browser, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const fallback = width === 320;
@@ -54,7 +85,7 @@ async function verify(browser, width, height) {
   check('default overview', await el('h1').count() === 1 && await el('#ov-title').isVisible());
   await fit('home');
   const asset = 'assets/rocky-character-v3.png';
-  check('approved portrait link', await el('#ov-portrait').getAttribute('href') === asset &&
+  check('approved portrait link', await el('#ov-portrait').getAttribute('href') === 'portrait.html#cobalt' &&
     await el('#ov-portrait').getAttribute('target') === '_blank' && await portrait.getAttribute('src') === asset);
   const decoded = async (img, path) => {
     await img.decode();
@@ -134,13 +165,21 @@ async function verify(browser, width, height) {
   const characterArt = el('#character #ov-character-art');
   const characterImage = characterArt.locator('img');
   await characterImage.waitFor();
-  check('character portrait opens the original', await characterArt.getAttribute('href') === asset &&
+  check('character portrait opens the marked portrait', await characterArt.getAttribute('href') === 'portrait.html#cobalt' &&
     await characterArt.getAttribute('target') === '_blank' && await characterImage.evaluate(decoded, asset));
   check('prominent character portrait on arrival', await characterImage.evaluate(portraitFits, true));
-  for (const [colour, path] of [['stone', 'assets/rocky-character-v2.png'], ['cobalt', asset]]) {
+  for (const [colour, path] of [['stone', 'assets/rocky-character-v2.png'], ['ink', 'assets/rocky-ink.png'],
+    ['shell', 'assets/rocky-shell.png'], ['cobalt', asset]]) {
     await el('#character [data-colour="' + colour + '"]').click();
     check('portrait colour ' + colour, await el('#character [data-colour][aria-pressed=true]').getAttribute('data-colour') === colour &&
-      await characterArt.getAttribute('href') === path && await characterImage.evaluate(decoded, path));
+      await characterArt.getAttribute('href') === (colour === 'stone' ? path : 'portrait.html#' + colour) &&
+      await characterImage.evaluate(async (img, path) => {
+        await img.decode();
+        const mark = getComputedStyle(img.parentElement, '::after');
+        const expectedMark = path.endsWith('-v2.png') ? mark.display === 'none' : mark.maskImage.includes('palm-maui-blue.svg');
+        return expectedMark && img.currentSrc === new URL(path, document.baseURI).href &&
+          img.naturalWidth === img.naturalHeight && img.naturalWidth >= 1024;
+      }, path));
   }
   const scenes = el('#character button[data-scene]');
   check('four dialogue scenes', await scenes.count() === 4);
@@ -234,6 +273,7 @@ async function verifyApp(browser, width, height) {
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_EXECUTABLE });
   try {
+    await verifyMark(browser);
     for (const [w,h] of [[1440,1000], [768,1024], [390,844], [844,390], [320,740]]) await verify(browser, w, h);
     for (const [w,h] of [[1440,1000], [390,844], [320,740]]) await verifyApp(browser, w, h);
     assert.deepEqual(errors, []);
