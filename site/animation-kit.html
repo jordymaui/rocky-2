@@ -23,6 +23,7 @@
       <section class="viewer" aria-label="Sprite preview">
         <div class="stage" id="kit-surface">
           <div class="stamp"><span id="kit-name">Test rig 01</span> / <span id="kit-title">Wave</span></div>
+          <button type="button" id="kit-travel" aria-pressed="false" title="Preview travel over one cycle" hidden>Travel ↔</button>
           <button type="button" id="kit-grid" aria-label="Show transparency grid" aria-pressed="false" title="Transparency grid"><span></span></button>
           <canvas id="kit-stage" width="768" height="768" role="img" aria-label="Orange test robot"></canvas>
           <div id="kit-loading" role="status">Loading frames…</div>
@@ -53,6 +54,7 @@
           <h2>Export</h2>
           <label>Frame size <select id="kit-size"><option value="128">128 × 128</option><option value="256">256 × 256</option><option value="384" selected>384 × 384</option></select></label>
           <p id="kit-info">24 frames · 12 fps · 2 seconds</p>
+          <p id="kit-distance" hidden></p>
           <button type="button" id="kit-download" disabled>Download sprite kit <svg viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg></button>
           <p class="hint">ZIP with a transparent PNG sheet and JSON frame timings</p>
           <button type="button" id="kit-still" disabled>Save current frame as PNG</button>
@@ -61,7 +63,8 @@
       </section>
     </div>
     <details><summary>How the kit works</summary>
-      <p>Each sample uses 24 views rendered from a jointed 3D test model. The player draws one flat frame at a time. In Walk and Ball, the ground moves under the subject so the clip can repeat in place.</p>
+      <p>Each sample uses 24 views rendered from a jointed 3D test model. Walk and Ball loop in place. Turn on Travel to see one complete stride or wheel rotation over a fixed ground line. Each loop starts back at the first mark.</p>
+      <p>The PNG always keeps the subject centered. In the JSON, travelX gives the horizontal distance in pixels for one complete cycle. Add travelX divided by the frame count to the position at each step. Mirroring reverses the sign.</p>
       <p>Drag the timeline or use its arrow keys to inspect a frame. Speed changes the exported frame rate. Mirror flips the artwork. The stage, guides and ground stay out of the export.</p>
       <p>For a sample, open the ZIP and read the JSON frame rectangles in order. Each rectangle gives the offset, size and duration of one frame. Use the loop setting to repeat the cycle or stop on the final frame.</p>
     </details>

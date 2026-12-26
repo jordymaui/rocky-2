@@ -15,9 +15,13 @@ The stills use the same [Maui palm](../site/assets/palm-maui-blue.svg) as the he
 | Idle | A blink, small weight shift and delayed antenna movement |
 | Wave | Elbow lift, wrist follow-through and recovery |
 | Walk | Alternating planted feet, knee bend and opposing arm swing |
-| Ball | A rotating clear shell and an upright passenger |
+| Ball | A rolling shell and an upright passenger on a level platform |
 
 Drag the timeline, select a thumbnail or use the arrow buttons. With focus on the page, Space toggles playback and the left and right arrows step through frames. Reduced motion starts paused. The checkerboard isolates transparency.
+
+For Walk and Ball, choose **Travel** to watch one full cycle over a fixed ground line. The preview scales to show the whole route, then resets to the starting position for each replay. Turn Travel off to inspect the larger subject in place.
+
+Every ZIP includes a signed `travelX` distance in the JSON file. It describes horizontal motion in pixels for one cycle at the exported frame size. Pose the sprite at its initial position plus `travelX * frameNumber / count`, using a frame number that keeps increasing across loops. Index the sheet with `frameNumber % count`. At 384 pixels a walk cycle covers about 104 pixels and a full turn of the outer tread covers about 1,015 pixels. Mirror reverses the sign. Idle and Wave have zero displacement. Preview zoom does not change the export.
 
 The ZIP contains one transparent PNG sheet and one JSON descriptor for the selected clip. The 24 cells occupy six columns and four rows, read left to right and then down. The default is 384 pixels per side at 12 fps for a two-second loop. The other sizes are 128 and 256 pixels. The JSON gives the frame rectangles in pixels and each duration in milliseconds. Speed and loop settings are reflected in the descriptor. Mirror is already applied to the pixels. The flip field records the choice. The preview shadow, ground marks and grid stay out of the files.
 

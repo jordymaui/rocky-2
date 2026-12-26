@@ -6,29 +6,62 @@ const moves = [...document.querySelectorAll('[data-motion]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sheets = new Map(), strip = [];
 const count = 24, cell = 384, columns = 6;
+// Orthographic units in kit-rig.mjs. One cycle spans two planted steps or
+// the circumference of the outside tread, independent of the playback rate.
+const distance = {idle: 0, wave: 0, walk: 1.024 / 3.78, ball: 2 * Math.PI * 1.59 / 3.78};
+let travel = false;
 let motion = 'wave', frame = 0, fps = 12, loop = true, flip = false, grid = false;
 let playing = false, raf, last;
 
 function paint(context, sheet, index, size, mirror = false) {
   context.save();
-  if (mirror) context.setTransform(-1, 0, 0, 1, size, 0);
+  if (mirror) { context.translate(size, 0); context.scale(-1, 1); }
   context.imageSmoothingQuality = 'high';
   context.drawImage(sheet, index % columns * cell, Math.floor(index / columns) * cell,
     cell, cell, 0, 0, size, size);
   context.restore();
 }
 
+function travelX(size) {
+  return (flip ? -1 : 1) * size * distance[motion];
+}
+
+function showDistance() {
+  const pixels = travelX(Number(get('size').value));
+  get('distance').hidden = pixels === 0;
+  get('distance').textContent = Math.abs(pixels).toFixed(1) + ' px ' + (flip ? 'left' : 'right') + ' per cycle';
+}
+
 function redraw() {
-  ctx.clearRect(0, 0, stage.width, stage.height);
-  // Ground ticks track projected foot travel or one circumference per cycle.
-  if (!grid && (motion === 'walk' || motion === 'ball')) {
-    const step = motion === 'walk' ? 52 : 165;
-    const travel = motion === 'walk' ? 4 : 12;
-    const offset = (flip ? 1 : -1) * (frame * travel % count) * step / count;
-    ctx.fillStyle = '#244d9a55';
-    for (let x = offset - step; x < stage.width; x += step) ctx.fillRect(x, 743, step * .35, 3);
+  const {width, height} = stage;
+  const across = travel && distance[motion] > 0;
+  const size = Math.min(height, width / (across ? 1 + distance[motion] : 1));
+  const shift = travelX(size) * (frame / count - .5);
+  const center = width / 2 + (across ? shift : 0);
+  const baseline = height / 2 + size * .42;
+  ctx.clearRect(0, 0, width, height);
+  if (!grid) {
+    ctx.save();
+    ctx.translate(center, baseline - size * .006);
+    ctx.scale(size * .35, size * .05);
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shadow.addColorStop(0, '#18285945');
+    shadow.addColorStop(1, '#18285900');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+    if (distance[motion]) {
+      // Use a whole number of markings per cycle for a seamless treadmill.
+      const step = Math.abs(travelX(size)) / (motion === 'walk' ? 4 : 5);
+      const offset = across ? 0 : -shift % step;
+      ctx.fillStyle = '#244d9a55';
+      for (let x = offset - step; x < width; x += step) ctx.fillRect(x, baseline + size * .04, step * .33, 3);
+    }
   }
-  paint(ctx, sheets.get(motion), frame, stage.width, flip);
+  ctx.save();
+  ctx.translate(center - size / 2, (height - size) / 2);
+  paint(ctx, sheets.get(motion), frame, size, flip);
+  ctx.restore();
   get('scrub').value = frame;
   const label = String(frame + 1).padStart(2, '0') + ' / ' + count;
   get('frame').textContent = label;
@@ -87,6 +120,8 @@ function choose(button) {
   motion = button.dataset.motion;
   moves.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
   get('title').textContent = button.textContent;
+  get('travel').hidden = !distance[motion];
+  showDistance();
   stage.setAttribute('aria-label', 'Orange test robot, ' + button.textContent.toLowerCase());
   frame = 0;
   thumbnails();
@@ -119,10 +154,12 @@ async function save(still) {
       blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Frame encoding failed.');
     } else {
+      const displacement = travelX(size);
       const result = await makeSheet({
         id, count, fps, size, loop, flip,
         draw: (context, index) => paint(context, sheet, index, size)
       });
+      result.meta.travelX = displacement;
       name = id + '.zip';
       blob = await packSheet(result);
       result.canvas.width = result.canvas.height = 0;
@@ -174,7 +211,9 @@ async function start() {
     last = performance.now();
   };
   toggle('loop', on => { loop = on; });
-  toggle('flip', on => { flip = on; thumbnails(); redraw(); });
+  toggle('flip', on => { flip = on; showDistance(); thumbnails(); redraw(); });
+  toggle('travel', on => { travel = on; redraw(); });
+  get('size').onchange = showDistance;
   toggle('grid', on => {
     grid = on;
     get('surface').classList.toggle('checked', grid);
@@ -194,6 +233,11 @@ async function start() {
     if (event.key === 'ArrowRight') seek(frame + 1);
   });
   choose(moves.find(b => b.dataset.motion === motion));
+  new ResizeObserver(() => {
+    if (!stage.clientHeight || !stage.clientWidth) return;
+    const next = Math.round(stage.height * stage.clientWidth / stage.clientHeight);
+    if (next !== stage.width) { stage.width = next; redraw(); }
+  }).observe(stage);
   get('loading').hidden = true;
   controls.forEach(control => { control.disabled = false; });
 }

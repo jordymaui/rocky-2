@@ -131,7 +131,13 @@ export function createRig(size) {
         gl_FragColor=vec4(mix(vec3(.21,.69,.99),vec3(1.),shine+glint*.8),.055+.62*edge+.6*shine+.33*glint);
       }`});
   sphere(bubble,glass,0,0,0,1.543).renderOrder=4;
+  // The level floor stays fixed under the passenger inside the turning shell.
+  cylinder(bubble,ink,0,-1.143,0,.876,.081);
+  cylinder(bubble,steel,0,-1.096,0,.854,.012);
+  cylinder(bubble,aqua,0,-1.13,0,.879,.014);
+  cylinder(bubble,iron,0,-1.222,0,.724,.077);
   const track=group(bubble);
+  ring(track,ink,0,0,0,1.566,.024);
   for(const angle of [-.42,.42]){
     const rim=group(track);rim.rotation.y=angle;
     ring(rim,ink,0,0,0,1.54,.037);
@@ -158,8 +164,11 @@ export function createRig(size) {
     const k=rolling?.767:1;
     base.scale.setScalar(k);
     base.position.set(0,rolling?.50:0,0);
-    base.rotation.y=walking?1.16+.06*swing:rolling?.49-.10*swing:-.28+.068*swing+.155*lift;
+    // Step along screen X. Only the upper body turns toward the camera, so
+    // a supporting sole has constant depth and orientation through contact.
+    base.rotation.y=walking?pi/2:rolling?.49-.10*swing:-.28+.068*swing+.155*lift;
     body.position.set(0,hipHeight+.371,0);
+    body.rotation.y=walking?-.41+.06*swing:0;
     body.rotation.z=lean;
     body.rotation.x=walking?.09+.028*spring:rolling?.055+.04*swing:.016*Math.cos(p);
     head.rotation.set(.025*Math.cos(p+.45)-.043*lift,.07*swing-.16*hello,-.045*swing+.14*lift);
@@ -170,12 +179,12 @@ export function createRig(size) {
       const u=(t+(s===1?.5:0))%1;
       const airborne=walking&&u>.5;
       const b=(u-.5)*2;
-      const z=walking?(airborne?-.28+.56*smooth(b):.28-1.12*u):s*.055;
+      const z=walking?(airborne?-.256+.512*smooth(b):.256-1.024*u):s*.055;
       const y=.166+(airborne?.205*Math.sin(pi*b)**2:0);
       const dy=hipHeight-y,alpha=Math.atan2(z,dy);
       const flex=Math.acos(clamp(Math.hypot(dy,z)/.866));
       hip.rotation.x=-alpha-flex;knee.rotation.x=2*flex;
-      foot.rotation.x=alpha-flex+(airborne?.20*Math.sin(TAU*b):0);
+      foot.rotation.x=alpha-flex+(airborne?.20*Math.sin(TAU*b)*Math.sin(pi*b):0);
       foot.rotation.y=s*.095;
     }
     for(const {s,arm,elbow,hand} of arms) {
