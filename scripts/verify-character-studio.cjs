@@ -6,7 +6,13 @@ const out=process.env.EVIDENCE_DIR;
 (async()=>{const b=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});const checks=[],errors=[];const record=(name,pass)=>checks.push({name,pass});
 for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:740}]){
  const p=await b.newPage({viewport,reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));
- await p.goto(root+'/#studio');await p.waitForFunction(()=>document.querySelector('#studio-renderer canvas')||document.querySelector('#studio-status')?.textContent.includes('could not'),{},{timeout:20000});
+ await p.goto(root+'/#studio');
+ await p.locator('#studio-image').waitFor({state:'visible'});
+ record(viewport.width+' opens in detailed 2D',await p.locator('[data-format=detail]').getAttribute('aria-pressed')==='true' &&
+   await p.locator('#studio-image').getAttribute('src')==='assets/rocky-character-v3.png' &&
+   await p.locator('#studio-renderer canvas').count()===0);
+ await p.locator('[data-format="3d"]').click();
+ await p.waitForFunction(()=>document.querySelector('#studio-renderer canvas')||document.querySelector('#studio-status')?.textContent.includes('could not'),{},{timeout:20000});
  record(viewport.width+' real 3D canvas',await p.locator('#studio-renderer canvas').count()===1);
  record(viewport.width+' no overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  if(out)await p.screenshot({path:out+'/'+viewport.width+'-studio-3d.png',fullPage:true,animations:'disabled'});
