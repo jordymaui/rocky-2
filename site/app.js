@@ -56,7 +56,7 @@ $('#menu-toggle').innerHTML=icon('menu');$('.github-link').innerHTML=icon('githu
 let paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setMotion(){document.body.classList.toggle('motion-paused',paused);const b=$('#motion-toggle');b.innerHTML=icon(paused?'play':'pause');b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Resume animations':'Pause animations');}
 setMotion();$('#motion-toggle').onclick=()=>{paused=!paused;setMotion();};
-const mobileQuery=window.matchMedia('(max-width: 640px)');
+const mobileQuery=window.matchMedia('(max-width: 900px)');
 function closeMenu(){ document.body.classList.remove('menu-open'); $('#sidebar').inert=mobileQuery.matches; $('#sidebar').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');$('#menu-toggle').setAttribute('aria-label','Open navigation');$('#menu-toggle').innerHTML=icon('menu');}
 $('#menu-toggle').onclick=()=>{const open=!$('#sidebar').classList.contains('open');document.body.classList.toggle('menu-open',open);$('#sidebar').classList.toggle('open',open);$('#sidebar').inert=!open;$('#menu-toggle').setAttribute('aria-expanded',String(open));$('#menu-toggle').setAttribute('aria-label',open?'Close navigation':'Open navigation');$('#menu-toggle').innerHTML=icon(open?'close':'menu');};
 mobileQuery.addEventListener('change',closeMenu);
