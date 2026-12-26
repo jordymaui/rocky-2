@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5f0">
   <title>Animation kit · Rocky 2.0</title>
-  <meta name="description" content="Explore the animation tools for Rocky 2.0 using an original test rig. Preview and export transparent 2D sprite sheets.">
+  <meta name="description" content="Preview Rocky’s walk, wave and protective ball. Compare drawings, set the timing and export transparent sprites.">
   <link rel="icon" type="image/svg+xml" href="assets/palm-maui-blue.svg">
   <link rel="preload" href="assets/MauiCreativeDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="animation-kit.css">
@@ -17,16 +17,21 @@
   <main>
     <div class="heading">
       <div><div class="eyebrow">ROCKY 2.0 &nbsp; / &nbsp; MOTION LAB</div><h1>ANIMATION <i>KIT.</i></h1></div>
-      <p>Compare poses, adjust timing and export transparent sprites. The orange robot is a stand-in for checking movement.</p>
+      <div class="characters" role="group" aria-label="Choose a character">
+        <button type="button" data-character="rocky" aria-pressed="true">Rocky</button>
+        <button type="button" data-character="robot" aria-pressed="false">Test rig</button>
+      </div>
     </div>
     <div class="workspace">
       <section class="viewer" aria-label="Sprite preview">
         <div class="stage" id="kit-surface">
-          <div class="stamp"><span id="kit-name">Test rig 01</span> / <span id="kit-title">Wave</span></div>
+          <div class="stamp"><span id="kit-name">Rocky</span> / <span id="kit-title">Walk</span></div>
           <button type="button" id="kit-travel" aria-pressed="false" title="Preview travel over one cycle" hidden>Travel ↔</button>
           <button type="button" id="kit-grid" aria-label="Show transparency grid" aria-pressed="false" title="Transparency grid"><span></span></button>
-          <canvas id="kit-stage" width="768" height="768" role="img" aria-label="Orange test robot"></canvas>
-          <div id="kit-loading" role="status">Loading frames…</div>
+          <canvas id="kit-stage" width="768" height="768" role="img" aria-label="Rocky, walk"></canvas>
+          <div id="kit-loading" role="status"><span id="kit-message">Loading frames…</span>
+            <button type="button" id="kit-retry" hidden>Try again</button>
+          </div>
         </div>
         <div class="transport">
           <button type="button" id="kit-play" aria-label="Play animation" title="Play or pause" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3 21 12 6 21Z"/><path class="pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
@@ -52,9 +57,9 @@
       <section class="controls" aria-label="Motion controls">
         <h2>Motion</h2>
         <div class="moves" role="group" aria-label="Choose a clip">
-          <button type="button" data-motion="idle" aria-pressed="false"><canvas width="120" height="120"></canvas>Idle</button>
-          <button type="button" data-motion="wave" aria-pressed="true"><canvas width="120" height="120"></canvas>Wave</button>
-          <button type="button" data-motion="walk" aria-pressed="false"><canvas width="120" height="120"></canvas>Walk</button>
+          <button type="button" data-motion="idle" aria-pressed="false" hidden><canvas width="120" height="120"></canvas>Idle</button>
+          <button type="button" data-motion="wave" aria-pressed="false"><canvas width="120" height="120"></canvas>Wave</button>
+          <button type="button" data-motion="walk" aria-pressed="true"><canvas width="120" height="120"></canvas>Walk</button>
           <button type="button" data-motion="ball" aria-pressed="false"><canvas width="120" height="120"></canvas>Ball</button>
         </div>
         <div class="options">
@@ -76,7 +81,8 @@
       </section>
     </div>
     <details><summary>How the kit works</summary>
-      <p>Each sample uses 24 views rendered from a jointed 3D test model. Walk and Ball loop in place. Turn on Travel to see one complete stride or wheel rotation over a fixed ground line. Each loop starts back at the first mark.</p>
+      <p>Choose Rocky for the ink drawings or Test rig for the orange camera robot. Each clip has 24 frames. Rocky walks toward the camera, keeping the front plate in view.</p>
+      <p>Turn on Travel to follow the ball or the test robot’s sideways walk over a fixed ground line. Each loop starts back at the first mark.</p>
       <p>Pick a drawing or drag the timeline to pause. Onion skin shows the previous pose in blue and the next in orange. The overlay, guides and ground stay out of all exports.</p>
       <p>Hold changes how long the selected drawing stays on screen. At 12 fps a 3× hold lasts 250 ms. Speed changes the whole clip. Each clip keeps its holds until you reset its timing or reload this page.</p>
       <p>Choose one sprite sheet or 24 numbered PNGs. The JSON lists each drawing’s duration in milliseconds and either its rectangle or its file name. Mirroring is already applied to the images.</p>

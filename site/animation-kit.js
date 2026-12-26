@@ -3,16 +3,30 @@ import { makeSheet, packSheet, packFrames, download } from './kit-export.js';
 const get = id => document.getElementById('kit-' + id);
 const stage = get('stage'), ctx = stage.getContext('2d');
 const moves = [...document.querySelectorAll('[data-motion]')];
+const characters = [...document.querySelectorAll('[data-character]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sheets = new Map(), strip = [];
 const count = 24, cell = 384, columns = 6;
-const timings = new Map(moves.map(button => [button.dataset.motion, Array(count).fill(1)]));
 const ghost = document.createElement('canvas');
 ghost.width = ghost.height = cell;
 const tint = ghost.getContext('2d');
 // Orthographic units in kit-rig.mjs. One cycle spans two planted steps or
 // the circumference of the outside tread, independent of the playback rate.
-const distance = {idle: 0, wave: 0, walk: 1.024 / 3.78, ball: 2 * Math.PI * 1.59 / 3.78};
+const ballDistance = 2 * Math.PI * 1.59 / 3.78;
+const models = {
+  robot: {
+    name: 'Test rig 01', label: 'Orange test robot', prefix: 'kit', file: 'test-rig',
+    start: 'wave', distance: { idle: 0, wave: 0, walk: 1.024 / 3.78, ball: ballDistance }
+  },
+  rocky: {
+    name: 'Rocky', label: 'Rocky', prefix: 'ink', file: 'rocky',
+    start: 'walk', distance: { wave: 0, walk: 0, ball: ballDistance }
+  }
+};
+for (const model of Object.values(models)) {
+  model.timings = new Map(Object.keys(model.distance).map(id => [id, Array(count).fill(1)]));
+}
+let model, distance, timings, selection = 0, saving = false;
 let travel = false, onion = false;
 let motion = 'wave', frame = 0, fps = 12, loop = true, flip = false, grid = false;
 let playing = false, raf, last;
@@ -86,7 +100,47 @@ function revealFrame() {
   }
 }
 
+// Floor contacts follow the five separate step arcs used to bake the front walk.
+// Values are rest X, ground Y, peak lift frame and sideways reach in design units.
+const feet = [
+  [468, 1140, 3, 73], [1091, 1126, 8, -78], [137, 1155, 12.6, 54],
+  [855, 1117, 17.3, -124], [302, 1048, 22.1, 6]
+];
+
+function contactShadow(x, y, rx, ry, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  ctx.globalAlpha = alpha;
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  gradient.addColorStop(0, '#112451');
+  gradient.addColorStop(1, '#172f7100');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+function walkShadows(center, height, size) {
+  ctx.save();
+  ctx.translate(center, height / 2 - 7 * size / 1254);
+  const scale = .931 * size / 1254;
+  ctx.scale(flip ? -scale : scale, scale);
+  ctx.translate(-610, -681);
+  contactShadow(601, 1102, 560, 104, .22);
+  feet.forEach(([x, y, peak, reach], i) => {
+    const swing = i === 4 ? .265 : .306;
+    const phase = (1 + (frame - peak) / count + swing / 2) % 1;
+    const t = phase / swing, lift = t < 1 ? Math.sin(t * Math.PI) ** 2 : 0;
+    const step = t < 1 ? t - Math.sin(2 * Math.PI * t) / (2 * Math.PI) - .5
+      : .5 - (phase - swing) / (1 - swing);
+    contactShadow(x + reach * lift + (x - 610) * .029 * step, y + 74.4 * step - 2,
+      115 + 33 * lift, 20 + 12 * lift, .30 - .25 * lift);
+  });
+  ctx.restore();
+}
+
 function redraw() {
+  if (!sheets.has(motion)) return;
   const {width, height} = stage;
   const across = travel && distance[motion] > 0;
   const route = across ? distance[motion] * (1 + (onion ? 2 / count : 0)) : 0;
@@ -96,15 +150,9 @@ function redraw() {
   const baseline = height / 2 + size * .42;
   ctx.clearRect(0, 0, width, height);
   if (!grid) {
-    ctx.save();
-    ctx.translate(center, baseline - size * .006);
-    ctx.scale(size * .35, size * .05);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    shadow.addColorStop(0, '#18285945');
-    shadow.addColorStop(1, '#18285900');
-    ctx.fillStyle = shadow;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
+    if (model === models.rocky && motion === 'walk') walkShadows(center, height, size);
+    else if (model === models.rocky && motion === 'wave') contactShadow(center, baseline, size * .49, size * .062, .23);
+    else contactShadow(center, baseline - size * .006, size * .35, size * .05, .27);
     if (distance[motion]) {
       // Use a whole number of markings per cycle for a seamless treadmill.
       const step = Math.abs(travelX(size)) / (motion === 'walk' ? 4 : 5);
@@ -207,7 +255,8 @@ function choose(button) {
   get('title').textContent = button.textContent;
   get('travel').hidden = !distance[motion];
   showDistance();
-  stage.setAttribute('aria-label', 'Orange test robot, ' + button.textContent.toLowerCase());
+  stage.setAttribute('aria-label', model.label + ', ' + button.textContent.toLowerCase());
+  get('status').textContent = '';
   get('strip').scrollLeft = 0;
   thumbnails();
   play(!reduced.matches, 0);
@@ -225,10 +274,10 @@ function toggle(id, callback) {
 
 async function save(still) {
   const size = Number(get('size').value), sheet = sheets.get(motion);
-  const id = 'test-rig-' + motion + (flip ? '-mirror' : '') + '-' + size;
+  const id = model.file + '-' + motion + (flip ? '-mirror' : '') + '-' + size;
   const sequence = get('format').value === 'frames';
   const status = get('status');
-  get('still').disabled = get('download').disabled = true;
+  saving = get('still').disabled = get('download').disabled = true;
   status.textContent = still ? 'Saving frame…' : sequence ? 'Saving all 24 drawings…' : 'Building the sheet…';
   try {
     let blob, name;
@@ -259,26 +308,106 @@ async function save(still) {
     console.error(error);
     status.textContent = 'Could not prepare the download. Try a smaller frame size.';
   } finally {
-    get('still').disabled = get('download').disabled = false;
+    saving = false;
+    get('still').disabled = get('download').disabled = !sheets.has(motion);
   }
 }
 
-async function start() {
-  const controls = document.querySelectorAll('button, input, select');
+async function loadSheet(key) {
+  const img = new Image();
+  img.src = 'assets/' + key + '.webp';
+  await img.decode();
+  if (img.naturalWidth !== cell * columns || img.naturalHeight !== cell * count / columns) {
+    throw new Error('Invalid sprite dimensions for ' + key);
+  }
+  return img;
+}
+
+async function selectCharacter(id, clip = models[id].start) {
+  // Discard late loads if a second selection arrives over a slow connection.
+  const request = ++selection;
+  suspendClock();
+  playing = false;
+  model = models[id];
+  ({ distance, timings } = model);
+  motion = clip;
+  sheets.clear();
+  const controls = document.querySelectorAll('.workspace :is(button, input, select):not([data-motion], #kit-retry)');
   controls.forEach(control => { control.disabled = true; });
-  await Promise.all(moves.map(async button => {
-    const id = button.dataset.motion;
-    const img = new Image();
-    img.src = 'assets/kit-' + id + '.webp';
-    await img.decode();
-    if (img.naturalWidth !== cell * columns || img.naturalHeight !== cell * count / columns) {
-      throw new Error('Invalid sprite dimensions for ' + id);
+  characters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.character === id)));
+  get('name').textContent = model.name;
+  get('title').textContent = moves.find(button => button.dataset.motion === clip).textContent;
+  get('travel').hidden = !distance[clip];
+  get('loading').hidden = false;
+  get('message').textContent = 'Loading ' + model.name + '…';
+  get('retry').hidden = true;
+  get('retry').onclick = () => selectCharacter(id, clip);
+  get('status').textContent = '';
+  ctx.clearRect(0, 0, stage.width, stage.height);
+  for (const button of [...moves, ...strip]) {
+    const thumb = button.firstChild;
+    thumb.getContext('2d').clearRect(0, 0, thumb.width, thumb.height);
+  }
+  for (const button of moves) {
+    button.hidden = !timings.has(button.dataset.motion);
+    button.disabled = true;
+    button.setAttribute('aria-pressed', String(button.dataset.motion === clip));
+  }
+  // The requested clip starts as soon as it decodes. A missing secondary
+  // sheet never blocks playback or export of a working one.
+  const clips = moves.filter(button => !button.hidden);
+  clips.sort((a, b) => Number(b.dataset.motion === clip) - Number(a.dataset.motion === clip));
+  let started = false;
+  for (const button of clips) {
+    const name = button.dataset.motion;
+    let sheet;
+    try {
+      sheet = await loadSheet(model.prefix + '-' + name);
+    } catch {
+      if (request !== selection) return;
+      button.hidden = true;
+      continue;
     }
-    sheets.set(id, img);
-    const thumb = button.querySelector('canvas');
-    paint(thumb.getContext('2d'), img, { idle: 0, wave: 8, walk: 3, ball: 5 }[id], thumb.width);
-    button.onclick = () => choose(button);
-  }));
+    if (request !== selection) return;
+    sheets.set(name, sheet);
+    const thumb = button.firstChild;
+    paint(thumb.getContext('2d'), sheet, { idle: 0, wave: 8, walk: 3, ball: 5 }[name], thumb.width);
+    button.disabled = false;
+    if (!started) {
+      started = true;
+      controls.forEach(control => { control.disabled = false; });
+      get('still').disabled = get('download').disabled = saving;
+      get('loading').hidden = true;
+      choose(button);
+    }
+  }
+  if (!started) {
+    get('message').textContent = 'Could not load ' + model.name + '.';
+    get('retry').hidden = false;
+  }
+}
+
+function selectFromURL() {
+  const hash = location.hash.slice(1);
+  const robot = hash === 'robot' || (!hash && new URLSearchParams(location.search).get('character') === 'robot');
+  selectCharacter(robot ? 'robot' : 'rocky', models.rocky.timings.has(hash) ? hash : undefined);
+}
+
+function start() {
+  characters.forEach(button => {
+    button.onclick = () => {
+      if (button.getAttribute('aria-pressed') !== 'true') {
+        history.replaceState(null, '', '#' + button.dataset.character);
+        selectCharacter(button.dataset.character);
+      }
+    };
+  });
+  moves.forEach(button => {
+    button.onclick = () => {
+      if (model === models.rocky) history.replaceState(null, '', '#' + button.dataset.motion);
+      choose(button);
+    };
+  });
   for (let i = 0; i < count; i++) {
     const button = document.createElement('button'), canvas = document.createElement('canvas');
     canvas.width = canvas.height = 120;
@@ -335,28 +464,24 @@ async function start() {
   });
   get('download').onclick = () => save(false);
   get('still').onclick = () => save(true);
-  reduced.addEventListener('change', event => { if (event.matches) play(false); });
+  reduced.addEventListener('change', event => { if (event.matches && playing) play(false); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspendClock();
     else resumeClock();
   });
   document.addEventListener('keydown', event => {
-    if (event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!sheets.has(motion) || event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === 'Space') { event.preventDefault(); play(!playing); }
     if (event.key === 'ArrowLeft') seek(frame - 1);
     if (event.key === 'ArrowRight') seek(frame + 1);
   });
-  choose(moves.find(b => b.dataset.motion === motion));
+  selectFromURL();
+  window.addEventListener('hashchange', selectFromURL);
   new ResizeObserver(() => {
     if (!stage.clientHeight || !stage.clientWidth) return;
     const next = Math.round(stage.height * stage.clientWidth / stage.clientHeight);
     if (next !== stage.width) { stage.width = next; redraw(); }
   }).observe(stage);
-  get('loading').hidden = true;
-  controls.forEach(control => { control.disabled = false; });
 }
 
-start().catch(error => {
-  get('loading').textContent = 'The preview could not load. Refresh to try again.';
-  console.error(error);
-});
+start();

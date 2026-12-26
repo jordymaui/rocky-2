@@ -35,7 +35,7 @@ function archiveFiles(zip) {
   return files;
 }
 
-function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {} }) {
+function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {}, rocky = false }) {
   const files = archiveFiles(zip);
   assert.equal(files.size, 2);
   let png, json;
@@ -48,6 +48,9 @@ function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {} }) {
       png = bytes;
     } else {
       const meta = JSON.parse(bytes.toString('utf8'));
+      const prefix = rocky ? 'rocky' : 'test-rig';
+      assert.equal(meta.id, prefix + '-' + motion + (flip ? '-mirror' : '') + '-' + size);
+      assert.deepEqual([meta.count, meta.columns, meta.rows, meta.width, meta.height], [24, 6, 4, 6 * size, 4 * size]);
       assert.equal(meta.size, size);
       assert.equal(meta.frames.length, 24);
       const ticks = 24 + Object.values(holds).reduce((extra, hold) => extra + hold - 1, 0);
@@ -56,7 +59,7 @@ function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {} }) {
       assert.equal(meta.flip, flip);
       assert.equal(meta.loop, loop);
       // Displacement is signed frame pixels per cycle, independent of preview scale.
-      const travel = (flip ? -1 : 1) * size * ({ idle: 0, wave: 0, walk: 0.272, ball: 2.64 })[motion];
+      const travel = (flip ? -1 : 1) * size * ({ idle: 0, wave: 0, walk: rocky ? 0 : 0.272, ball: 2.64 })[motion];
       assert.ok(Number.isFinite(meta.travelX), motion + ' travelX must be numeric');
       assert.ok(Math.abs(meta.travelX - travel) <= Math.abs(travel) * 0.03,
         motion + ' expected travel near ' + travel + 'px, got ' + meta.travelX);
@@ -79,7 +82,7 @@ function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {} }) {
 
 // Decode both delivered formats with the browser. Compare all four channels
 // in each cell, including the empty area where the last pose used to be.
-async function compareFrames({ sheet, frames, size }) {
+async function compareFrames({ sheet, frames, size, source, flip }) {
   async function decode(src) {
     const img = new Image();
     img.src = 'data:image/png;base64,' + src;
@@ -95,6 +98,16 @@ async function compareFrames({ sheet, frames, size }) {
     return ctx.getImageData(0, 0, size, size).data;
   };
   const atlas = await decode(sheet);
+  // Check the original WebP independently. Comparing two matching exports
+  // alone cannot detect the wrong character, cell or direction in both.
+  const original = new Image();
+  if (source) {
+    original.src = source;
+    await original.decode();
+    if (original.naturalWidth !== 6 * size || original.naturalHeight !== 4 * size) {
+      throw new Error('Wrong source dimensions for ' + source);
+    }
+  }
   for (const [i, src] of frames.entries()) {
     const expected = pixels(atlas, i % 6 * size, Math.floor(i / 6) * size);
     const img = await decode(src);
@@ -102,6 +115,19 @@ async function compareFrames({ sheet, frames, size }) {
     const actual = pixels(img, 0, 0);
     if (actual[3] || !actual.some((v, j) => j % 4 === 3 && v === 255)) throw new Error('Bad alpha ' + i);
     if (actual.some((v, j) => v !== expected[j])) throw new Error('Different PNG pixels at ' + i);
+    if (source) {
+      const raw = pixels(original, i % 6 * size, Math.floor(i / 6) * size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const a = (y * size + x) * 4, b = (y * size + (flip ? size - 1 - x : x)) * 4;
+          for (let c = 0; c < 4; c++) {
+            if (actual[a + c] !== raw[b + c]) {
+              throw new Error(source + ' differs from export at drawing ' + i + ', pixel ' + x + ',' + y);
+            }
+          }
+        }
+      }
+    }
   }
   return frames.length;
 }
@@ -278,7 +304,7 @@ async function verify(browser, width, height) {
     check('scrub ' + value, await scrub.inputValue() === String(value));
   };
   const motions = ['idle', 'wave', 'walk', 'ball'];
-  await page.goto(kit.href);
+  await page.goto(kit.href + '#robot');
   await stage.waitFor();
   await page.evaluate(() => document.fonts.ready);
   await fit('initial layout');
@@ -424,7 +450,8 @@ async function verify(browser, width, height) {
     assert.deepEqual(clip, { ...shared, frames: frames.map(({ index, w, h, durationMs }) =>
       ({ index, w, h, durationMs, image: names[index] })) });
     const count = await page.evaluate(compareFrames, {
-      size: json.size, sheet: png.toString('base64'), frames: names.map(name => files.get(name).toString('base64'))
+      size: json.size, sheet: png.toString('base64'), frames: names.map(name => files.get(name).toString('base64')),
+      source: settings.rocky ? 'assets/ink-' + settings.motion + '.webp' : null, flip: settings.flip
     });
     check(settings.motion + ' sequence matches the sprite sheet', count === 24);
     const selected = Number(await scrub.inputValue());
@@ -473,7 +500,60 @@ async function verify(browser, width, height) {
       await downloadKit({ motion, size: 384, fps: 12, flip: false, loop: true, holds }, true);
     }
   }
-  if (width === 1440 || width === 390) await verifyResume(page, check);
+  // Start with a clean navigation, as a user following the walk link would.
+  await page.goto(width === 320 ? kit.href : kit.href + '#walk');
+  await page.reload();
+  await page.waitForSelector('#kit-play:enabled');
+  check('Rocky walk opens directly', await el('[data-character="rocky"]').getAttribute('aria-pressed') === 'true' &&
+    await el('[data-motion="walk"]').getAttribute('aria-pressed') === 'true' && await el('[data-motion="idle"]').isHidden());
+  check('Rocky reduced motion starts paused', await scrub.inputValue() === '0' && /^Play/i.test(await play.getAttribute('aria-label')));
+  await fit('Rocky walk');
+  await seek(23);
+  await play.click();
+  await page.waitForFunction(() => Number(document.querySelector('#kit-scrub').value) < 8);
+  await play.click();
+  check('Rocky wraps across the loop seam', Number(await scrub.inputValue()) < 23);
+  await seek(drawing);
+  await hold.selectOption('4');
+  await el('[data-character="robot"]').click();
+  await el('[data-motion="walk"]').click();
+  await seek(drawing);
+  check('Rocky hold does not change the test walk', await hold.inputValue() === '1');
+  await hold.selectOption('2');
+  await el('[data-character="rocky"]').click();
+  await page.waitForSelector('[data-motion="walk"]:enabled');
+  await seek(drawing);
+  check('Rocky retains its own hold', await hold.inputValue() === '4');
+  await reset.click();
+  await grid.click();
+  for (const motion of ['walk', 'wave', 'ball']) {
+    await el('[data-motion="' + motion + '"]').click();
+    check('Rocky ' + motion + ' stage', (await stage.getAttribute('aria-label')).toLowerCase() === 'rocky, ' + motion);
+    check('Rocky ' + motion + ' travel visibility', await travel.isVisible() === (motion === 'ball'));
+    if (motion === 'walk') {
+      check('Rocky front walk stays centred', Math.abs(await stage.evaluate(displacement, true)) < 0.05);
+    } else if (motion === 'ball') {
+      await travel.click();
+      const right = await stage.evaluate(displacement, true);
+      await flip.click();
+      const left = await stage.evaluate(displacement, true);
+      check('Rocky ball crosses the stage both ways', right > 0.4 && left < -0.4 && Math.abs(right + left) < 0.03);
+      await flip.click();
+      await travel.click();
+    }
+    await fit('Rocky ' + motion);
+    if (width === 1440 || width === 390) {
+      const mirrored = width === 390;
+      if (mirrored) await flip.click();
+      await seek(7);
+      await downloadKit({ rocky: true, motion, size: 384, fps: 12, flip: mirrored, loop: true }, true);
+      if (mirrored) await flip.click();
+    }
+  }
+  if (width === 1440 || width === 390) {
+    await page.goto(kit.href + '#robot');
+    await verifyResume(page, check);
+  }
   await page.close();
 }
 

@@ -244,7 +244,7 @@ const RockyOverview = (() => {
           </div>
         </details>
         <div class="ov-kit-links">
-          <a class="ov-text ov-notes" href="animation-kit.html">Animation kit · Test rig ${icon('arrow')}</a>
+          <a class="ov-text ov-notes" href="animation-kit.html#walk">Watch Rocky walk ${icon('arrow')}</a>
           <a class="ov-text ov-notes" href="${project}/blob/main/docs/13-character-and-voice.md" target="_blank" rel="noopener">Character and voice notes ${icon('external')}</a>
         </div>
       </div>
