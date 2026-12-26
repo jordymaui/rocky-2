@@ -1,4 +1,4 @@
-import { makeSheet, packSheet, download } from './kit-export.js';
+import { makeSheet, packSheet, packFrames, download } from './kit-export.js';
 
 const get = id => document.getElementById('kit-' + id);
 const stage = get('stage'), ctx = stage.getContext('2d');
@@ -6,10 +6,14 @@ const moves = [...document.querySelectorAll('[data-motion]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sheets = new Map(), strip = [];
 const count = 24, cell = 384, columns = 6;
+const timings = new Map(moves.map(button => [button.dataset.motion, Array(count).fill(1)]));
+const ghost = document.createElement('canvas');
+ghost.width = ghost.height = cell;
+const tint = ghost.getContext('2d');
 // Orthographic units in kit-rig.mjs. One cycle spans two planted steps or
 // the circumference of the outside tread, independent of the playback rate.
 const distance = {idle: 0, wave: 0, walk: 1.024 / 3.78, ball: 2 * Math.PI * 1.59 / 3.78};
-let travel = false;
+let travel = false, onion = false;
 let motion = 'wave', frame = 0, fps = 12, loop = true, flip = false, grid = false;
 let playing = false, raf, last;
 
@@ -32,10 +36,60 @@ function showDistance() {
   get('distance').textContent = Math.abs(pixels).toFixed(1) + ' px ' + (flip ? 'left' : 'right') + ' per cycle';
 }
 
+function showHold() {
+  const ticks = timings.get(motion)[frame];
+  get('hold').value = String(ticks);
+  get('hold-time').textContent = Math.round(1000 * ticks / fps) + ' ms';
+}
+
+function showTiming() {
+  const holds = timings.get(motion);
+  const ticks = holds.reduce((sum, hold) => sum + hold, 0);
+  const duration = Number((ticks / fps).toFixed(2));
+  get('info').textContent = count + ' frames · ' + fps + ' fps · ' + duration + (duration === 1 ? ' second' : ' seconds');
+  get('reset-timing').hidden = ticks === count;
+  strip.forEach((button, i) => {
+    const held = holds[i] > 1;
+    button.classList.toggle('held', held);
+    button.lastChild.textContent = String(i + 1).padStart(2, '0') + (held ? ' · ' + holds[i] + '×' : '');
+    button.setAttribute('aria-label', 'Go to frame ' + (i + 1) + (held ? ', hold ' + holds[i] + ' times' : ''));
+  });
+  showHold();
+}
+
+// Paint from the unmodified source sheet. Travel continues across the loop
+// seam so the preceding pose sits one step behind even at frame zero.
+function neighbour(delta, color, size, across) {
+  const index = frame + delta;
+  if (!loop && (index < 0 || index >= count)) return;
+  tint.clearRect(0, 0, cell, cell);
+  paint(tint, sheets.get(motion), (index + count) % count, cell, flip);
+  tint.save();
+  tint.globalCompositeOperation = 'source-in';
+  tint.fillStyle = color;
+  tint.fillRect(0, 0, cell, cell);
+  tint.restore();
+  ctx.save();
+  ctx.globalAlpha = .42;
+  ctx.drawImage(ghost, across ? delta * travelX(size) / count : 0, 0, size, size);
+  ctx.restore();
+}
+
+function revealFrame() {
+  const rail = get('strip'), button = strip[frame];
+  if (rail.scrollWidth <= rail.clientWidth) return;
+  const {left, right} = rail.getBoundingClientRect();
+  const box = button.getBoundingClientRect();
+  if (box.left < left + 2 || box.right > right - 2) {
+    rail.scrollLeft += (box.left + box.right - left - right) / 2;
+  }
+}
+
 function redraw() {
   const {width, height} = stage;
   const across = travel && distance[motion] > 0;
-  const size = Math.min(height, width / (across ? 1 + distance[motion] : 1));
+  const route = across ? distance[motion] * (1 + (onion ? 2 / count : 0)) : 0;
+  const size = Math.min(height, width / (1 + route));
   const shift = travelX(size) * (frame / count - .5);
   const center = width / 2 + (across ? shift : 0);
   const baseline = height / 2 + size * .42;
@@ -60,6 +114,10 @@ function redraw() {
   }
   ctx.save();
   ctx.translate(center - size / 2, (height - size) / 2);
+  if (onion && !playing) {
+    neighbour(-1, '#1646c8', size, across);
+    neighbour(1, '#e45f1d', size, across);
+  }
   paint(ctx, sheets.get(motion), frame, size, flip);
   ctx.restore();
   get('scrub').value = frame;
@@ -67,29 +125,41 @@ function redraw() {
   get('frame').textContent = label;
   get('scrub').setAttribute('aria-valuetext', 'Frame ' + (frame + 1) + ' of ' + count);
   strip.forEach((button, i) => {
-    if (i === Math.floor(frame / 3)) button.setAttribute('aria-current', 'true');
+    if (i === frame) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
   });
+  showHold();
+  if (!playing) revealFrame();
 }
 
 function thumbnails() {
   strip.forEach((button, i) => {
     const canvas = button.firstChild, preview = canvas.getContext('2d');
     preview.clearRect(0, 0, canvas.width, canvas.height);
-    paint(preview, sheets.get(motion), i * 3, canvas.width, flip);
+    paint(preview, sheets.get(motion), i, canvas.width, flip);
   });
 }
 
 function tick(time) {
   const interval = 1000 / fps;
-  const steps = Math.floor((time - last) / interval);
-  if (steps > 0) {
-    last += steps * interval;
-    if (!loop && frame + steps >= count) {
-      seek(count - 1);
-      return;
+  const holds = timings.get(motion);
+  let elapsed = Math.floor((time - last) / interval);
+  if (elapsed >= holds[frame]) {
+    // Advance by whole exposures only. Carry fractional time to the next paint.
+    if (loop && elapsed >= count) {
+      const cycle = holds.reduce((sum, hold) => sum + hold, 0);
+      last += Math.floor(elapsed / cycle) * cycle * interval;
+      elapsed %= cycle;
     }
-    frame = (frame + steps) % count;
+    while (elapsed >= holds[frame]) {
+      elapsed -= holds[frame];
+      last += holds[frame] * interval;
+      if (!loop && frame === count - 1) {
+        play(false);
+        return;
+      }
+      frame = (frame + 1) % count;
+    }
     redraw();
   }
   raf = requestAnimationFrame(tick);
@@ -101,19 +171,16 @@ function play(active) {
   get('play').classList.toggle('playing', playing);
   get('play').setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
   if (playing) {
-    if (frame === count - 1 && !loop) {
-      frame = 0;
-      redraw();
-    }
+    if (frame === count - 1 && !loop) frame = 0;
     last = performance.now();
     raf = requestAnimationFrame(tick);
   }
+  redraw();
 }
 
 function seek(index) {
-  play(false);
   frame = (index + count) % count;
-  redraw();
+  play(false);
 }
 
 function choose(button) {
@@ -124,8 +191,9 @@ function choose(button) {
   showDistance();
   stage.setAttribute('aria-label', 'Orange test robot, ' + button.textContent.toLowerCase());
   frame = 0;
+  get('strip').scrollLeft = 0;
   thumbnails();
-  redraw();
+  showTiming();
   play(!reduced.matches);
 }
 
@@ -141,9 +209,10 @@ function toggle(id, callback) {
 async function save(still) {
   const size = Number(get('size').value), sheet = sheets.get(motion);
   const id = 'test-rig-' + motion + (flip ? '-mirror' : '') + '-' + size;
+  const sequence = get('format').value === 'frames';
   const status = get('status');
   get('still').disabled = get('download').disabled = true;
-  status.textContent = still ? 'Saving frame…' : 'Building the sheet…';
+  status.textContent = still ? 'Saving frame…' : sequence ? 'Saving all 24 drawings…' : 'Building the sheet…';
   try {
     let blob, name;
     if (still) {
@@ -156,13 +225,16 @@ async function save(still) {
     } else {
       const displacement = travelX(size);
       const result = await makeSheet({
-        id, count, fps, size, loop, flip,
+        id, count, fps, size, loop, flip, holds: timings.get(motion).slice(),
         draw: (context, index) => paint(context, sheet, index, size)
       });
       result.meta.travelX = displacement;
-      name = id + '.zip';
-      blob = await packSheet(result);
-      result.canvas.width = result.canvas.height = 0;
+      name = id + (sequence ? '-frames.zip' : '.zip');
+      try {
+        blob = await (sequence ? packFrames(result) : packSheet(result));
+      } finally {
+        result.canvas.width = result.canvas.height = 0;
+      }
     }
     download(blob, name);
     status.textContent = 'Ready to save · ' + name;
@@ -190,13 +262,12 @@ async function start() {
     paint(thumb.getContext('2d'), img, { idle: 0, wave: 8, walk: 3, ball: 5 }[id], thumb.width);
     button.onclick = () => choose(button);
   }));
-  for (let i = 0; i < count; i += 3) {
+  for (let i = 0; i < count; i++) {
     const button = document.createElement('button'), canvas = document.createElement('canvas');
     canvas.width = canvas.height = 120;
     button.type = 'button';
-    button.setAttribute('aria-label', 'Go to frame ' + (i + 1));
     button.onclick = () => seek(i);
-    button.append(canvas);
+    button.append(canvas, document.createElement('span'));
     get('strip').append(button);
     strip.push(button);
   }
@@ -206,14 +277,39 @@ async function start() {
   get('scrub').oninput = event => seek(Number(event.target.value));
   get('speed').onchange = event => {
     fps = 12 * Number(event.target.value);
-    const duration = Number((count / fps).toFixed(2));
-    get('info').textContent = count + ' frames · ' + fps + ' fps · ' + duration + (duration === 1 ? ' second' : ' seconds');
+    showTiming();
     last = performance.now();
   };
-  toggle('loop', on => { loop = on; });
+  const hold = get('hold');
+  // Freeze the selected drawing before the native picker opens on a phone.
+  hold.onfocus = hold.onpointerdown = () => { if (playing) play(false); };
+  hold.onchange = () => {
+    timings.get(motion)[frame] = Number(hold.value);
+    play(false);
+    showTiming();
+  };
+  get('reset-timing').onclick = () => {
+    timings.get(motion).fill(1);
+    play(false);
+    showTiming();
+    hold.focus({ preventScroll: true });
+  };
+  toggle('onion', on => {
+    onion = on;
+    get('neighbours').hidden = !on;
+    if (on) play(false);
+    else redraw();
+  });
+  toggle('loop', on => { loop = on; redraw(); });
   toggle('flip', on => { flip = on; showDistance(); thumbnails(); redraw(); });
   toggle('travel', on => { travel = on; redraw(); });
   get('size').onchange = showDistance;
+  get('format').onchange = event => {
+    get('hint').textContent = event.target.value === 'frames'
+      ? 'ZIP with 24 transparent PNGs and JSON frame timings'
+      : 'ZIP with a transparent PNG sheet and JSON frame timings';
+    get('status').textContent = '';
+  };
   toggle('grid', on => {
     grid = on;
     get('surface').classList.toggle('checked', grid);
@@ -224,7 +320,11 @@ async function start() {
   reduced.addEventListener('change', event => { if (event.matches) play(false); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelAnimationFrame(raf);
-    else if (playing) play(true);
+    else if (playing) {
+      // Returning to the last held drawing must not restart a one-shot clip.
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
   });
   document.addEventListener('keydown', event => {
     if (event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey) return;

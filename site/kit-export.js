@@ -8,7 +8,7 @@ function fileName(value) {
   return value;
 }
 
-export async function makeSheet({ id, count, fps, size, loop = true, flip = false, draw }) {
+export async function makeSheet({ id, count, fps, size, loop = true, flip = false, holds, draw }) {
   fileName(id);
   if (![count, size].every(n => Number.isSafeInteger(n) && n > 0) ||
       !Number.isFinite(fps) || fps <= 0 || typeof draw !== 'function') {
@@ -17,14 +17,22 @@ export async function makeSheet({ id, count, fps, size, loop = true, flip = fals
   const columns = count === 24 ? 6 : Math.ceil(Math.sqrt(count)), rows = Math.ceil(count / columns);
   const width = columns * size, height = rows * size;
   if (width * height > 4096 * 4096) throw new RangeError('Choose smaller frames or fewer frames for this sheet.');
+  if (holds !== undefined) {
+    if (!Array.isArray(holds) || holds.length !== count) throw new TypeError('Provide one hold per frame.');
+    // Array iteration also checks missing entries in sparse arrays.
+    for (const hold of holds) {
+      if (!Number.isInteger(hold) || hold < 1 || hold > 8) throw new TypeError('Frame holds must be integers from 1 to 8.');
+    }
+  }
   const canvas = document.createElement('canvas'), frame = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   frame.width = frame.height = size;
-  const atlas = canvas.getContext('2d'), ctx = frame.getContext('2d');
-  if (!atlas || !ctx) throw new Error('Canvas rendering unavailable. Try a smaller sheet.');
   const frames = [];
+  let totalTicks = 0;
   try {
+    const atlas = canvas.getContext('2d'), ctx = frame.getContext('2d');
+    if (!atlas || !ctx) throw new Error('Canvas rendering unavailable. Try a smaller sheet.');
     for (let index = 0; index < count; index++) {
       const x = index % columns * size, y = Math.floor(index / columns) * size;
       // The scratch canvas clips overdraw and resets transforms, paths and alpha.
@@ -33,7 +41,9 @@ export async function makeSheet({ id, count, fps, size, loop = true, flip = fals
       draw(ctx, index, size);
       atlas.setTransform(flip ? -1 : 1, 0, 0, 1, flip ? x + size : x, y);
       atlas.drawImage(frame, 0, 0);
-      frames.push({ index, x, y, w: size, h: size, durationMs: 1000 / fps });
+      const ticks = holds ? holds[index] : 1;
+      totalTicks += ticks;
+      frames.push({ index, x, y, w: size, h: size, durationMs: ticks * 1000 / fps });
     }
     atlas.resetTransform();
   } finally {
@@ -41,7 +51,7 @@ export async function makeSheet({ id, count, fps, size, loop = true, flip = fals
   }
   // Flip describes the exported pixels. Players should display them as stored.
   const meta = { id, image: id + '.png', count, fps, loop, flip, size, columns, rows,
-    width, height, durationMs: count * 1000 / fps, frames };
+    width, height, durationMs: totalTicks * 1000 / fps, frames };
   return { canvas, meta };
 }
 
@@ -57,21 +67,67 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-export async function packSheet({ canvas, meta }) {
+function checkSheet(canvas, meta) {
   const id = fileName(meta.id);
   if (meta.image !== id + '.png' || canvas.width !== meta.width || canvas.height !== meta.height) {
     throw new Error('The image and sheet description do not match.');
   }
-  const encode = new TextEncoder();
-  const manifest = encode.encode(JSON.stringify(meta, null, 2) + '\n');
+}
+
+async function pngBytes(canvas) {
   const png = await new Promise((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode the PNG.')), 'image/png');
   });
-  const files = [[id + '.png', new Uint8Array(await png.arrayBuffer())], [id + '.json', manifest]];
+  return new Uint8Array(await png.arrayBuffer());
+}
+
+export async function packSheet({ canvas, meta }) {
+  checkSheet(canvas, meta);
+  return packZip([[meta.image, await pngBytes(canvas)]], meta);
+}
+
+export async function packFrames({ canvas, meta }) {
+  checkSheet(canvas, meta);
+  const { image, columns, rows, width, height, frames, ...clip } = meta;
+  const { id, size, count } = clip;
+  if (!Array.isArray(frames) || frames.length !== count || count < 1 ||
+      !Number.isSafeInteger(size) || size < 1 || !Number.isSafeInteger(columns) || columns < 1 ||
+      width !== columns * size || height !== rows * size || rows !== Math.ceil(count / columns)) {
+    throw new Error('The frame grid and sheet description do not match.');
+  }
+  if (count >= 65535) throw new RangeError('Too many frames for a ZIP archive.');
+  const files = [];
+  clip.frames = [];
+  const cell = document.createElement('canvas');
+  cell.width = cell.height = size;
+  try {
+    const ctx = cell.getContext('2d');
+    if (!ctx) throw new Error('Canvas rendering unavailable. Try a smaller frame.');
+    for (const [i, frame] of frames.entries()) {
+      const { index, x, y, w, h, durationMs } = frame;
+      if (index !== i || w !== size || h !== size || x !== i % columns * size || y !== Math.floor(i / columns) * size) {
+        throw new Error('The frame rectangle does not match the sheet grid.');
+      }
+      // Mirroring is already baked into the atlas. Clear old pixels between cells.
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+      const name = id + '-frame-' + String(i + 1).padStart(2, '0') + '.png';
+      files.push([name, await pngBytes(cell)]);
+      clip.frames.push({ index, image: name, w, h, durationMs });
+    }
+  } finally {
+    cell.width = cell.height = 0;
+  }
+  return packZip(files, clip);
+}
+
+function packZip(files, meta) {
+  const encode = new TextEncoder();
+  files.push([meta.id + '.json', encode.encode(JSON.stringify(meta, null, 2) + '\n')]);
   const contents = [], directory = [];
   let offset = 0, directorySize = 0;
   for (const [name, bytes] of files) {
-    const label = encode.encode(name);
+    const label = encode.encode(fileName(name));
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
     local.setUint16(4, 20, true);

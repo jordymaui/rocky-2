@@ -17,7 +17,7 @@
   <main>
     <div class="heading">
       <div><div class="eyebrow">ROCKY 2.0 &nbsp; / &nbsp; MOTION LAB</div><h1>ANIMATION <i>KIT.</i></h1></div>
-      <p>Test timing and export transparent sprites. The orange robot is a stand-in for checking movement.</p>
+      <p>Compare poses, adjust timing and export transparent sprites. The orange robot is a stand-in for checking movement.</p>
     </div>
     <div class="workspace">
       <section class="viewer" aria-label="Sprite preview">
@@ -36,6 +36,18 @@
           <span id="kit-frame">01 / 24</span>
         </div>
         <div id="kit-strip" role="group" aria-label="Frame thumbnails"></div>
+        <div class="timing">
+          <button type="button" id="kit-onion" aria-pressed="false" title="Compare the previous and next poses while paused" aria-describedby="kit-neighbours">
+            <svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="9" cy="10" r="7"/><circle cx="15" cy="10" r="7"/></svg> Onion skin
+          </button>
+          <label>Hold <select id="kit-hold" aria-label="Hold selected frame" title="Time on this frame">
+            <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
+            <option value="5">5×</option><option value="6">6×</option><option value="7">7×</option><option value="8">8×</option>
+          </select></label>
+          <span id="kit-hold-time">83 ms</span>
+          <button type="button" id="kit-reset-timing" hidden>Reset timing</button>
+        </div>
+        <div id="kit-neighbours" hidden><span>Previous</span><span>Next</span>While paused</div>
       </section>
       <section class="controls" aria-label="Motion controls">
         <h2>Motion</h2>
@@ -52,11 +64,12 @@
         </div>
         <div class="export">
           <h2>Export</h2>
+          <label>Format <select id="kit-format"><option value="sheet">Sprite sheet</option><option value="frames">PNG sequence</option></select></label>
           <label>Frame size <select id="kit-size"><option value="128">128 × 128</option><option value="256">256 × 256</option><option value="384" selected>384 × 384</option></select></label>
           <p id="kit-info">24 frames · 12 fps · 2 seconds</p>
           <p id="kit-distance" hidden></p>
           <button type="button" id="kit-download" disabled>Download sprite kit <svg viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg></button>
-          <p class="hint">ZIP with a transparent PNG sheet and JSON frame timings</p>
+          <p class="hint" id="kit-hint">ZIP with a transparent PNG sheet and JSON frame timings</p>
           <button type="button" id="kit-still" disabled>Save current frame as PNG</button>
           <p id="kit-status" role="status"></p>
         </div>
@@ -64,9 +77,10 @@
     </div>
     <details><summary>How the kit works</summary>
       <p>Each sample uses 24 views rendered from a jointed 3D test model. Walk and Ball loop in place. Turn on Travel to see one complete stride or wheel rotation over a fixed ground line. Each loop starts back at the first mark.</p>
-      <p>The PNG always keeps the subject centered. In the JSON, travelX gives the horizontal distance in pixels for one complete cycle. Add travelX divided by the frame count to the position at each step. Mirroring reverses the sign.</p>
-      <p>Drag the timeline or use its arrow keys to inspect a frame. Speed changes the exported frame rate. Mirror flips the artwork. The stage, guides and ground stay out of the export.</p>
-      <p>For a sample, open the ZIP and read the JSON frame rectangles in order. Each rectangle gives the offset, size and duration of one frame. Use the loop setting to repeat the cycle or stop on the final frame.</p>
+      <p>Pick a drawing or drag the timeline to pause. Onion skin shows the previous pose in blue and the next in orange. The overlay, guides and ground stay out of all exports.</p>
+      <p>Hold changes how long the selected drawing stays on screen. At 12 fps a 3× hold lasts 250 ms. Speed changes the whole clip. Each clip keeps its holds until you reset its timing or reload this page.</p>
+      <p>Choose one sprite sheet or 24 numbered PNGs. The JSON lists each drawing’s duration in milliseconds and either its rectangle or its file name. Mirroring is already applied to the images.</p>
+      <p>The travelX field gives the distance in pixels for a complete cycle. Move by travelX divided by the drawing count as each new drawing appears. A hold keeps the current position. Mirroring reverses the sign.</p>
     </details>
   </main>
 </body>

@@ -3,57 +3,144 @@
 // Run against a separately served build. No external resources or saved exports.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
-const { inflateRawSync } = require('node:zlib');
+const { crc32, inflateRawSync } = require('node:zlib');
 const kit = new URL('/animation-kit.html', process.env.SITE_URL || 'http://127.0.0.1:8768');
 const errors = [];
 let passed = 0;
 
 // Inspect the ZIP central directory and actual entry bytes without extracting files.
-function verifyArchive(zip, { motion, size, fps, flip, loop }) {
+function archiveFiles(zip) {
   assert.equal(zip.readUInt32LE(0), 0x04034b50);
   const end = zip.lastIndexOf(Buffer.from('504b0506', 'hex'));
   assert.ok(end > 0, 'missing ZIP directory');
   const count = zip.readUInt16LE(end + 10);
-  let cursor = zip.readUInt32LE(end + 16), png = 0, json = 0;
+  const files = new Map();
+  let cursor = zip.readUInt32LE(end + 16);
   for (let i = 0; i < count; i++) {
     assert.equal(zip.readUInt32LE(cursor), 0x02014b50);
     const method = zip.readUInt16LE(cursor + 10), compressedSize = zip.readUInt32LE(cursor + 20);
     const nameSize = zip.readUInt16LE(cursor + 28);
     const name = zip.toString('utf8', cursor + 46, cursor + 46 + nameSize);
-    const local = zip.readUInt32LE(cursor + 42);
+    const local = zip.readUInt32LE(cursor + 42), crc = zip.readUInt32LE(cursor + 16);
     cursor += 46 + nameSize + zip.readUInt16LE(cursor + 30) + zip.readUInt16LE(cursor + 32);
-    if (!/\.(png|json)$/i.test(name)) continue;
+    assert.ok(!files.has(name) && /^[\w-]+\.(png|json)$/.test(name), 'unexpected member ' + name);
     assert.equal(zip.readUInt32LE(local), 0x04034b50);
     const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
     const raw = zip.subarray(start, start + compressedSize);
     assert.ok(method === 0 || method === 8, 'expected stored or deflated entries');
     const bytes = method === 8 ? inflateRawSync(raw, { maxOutputLength: 64 * 1024 * 1024 }) : raw;
+    assert.equal(crc32(bytes), crc, name + ' CRC');
+    files.set(name, bytes);
+  }
+  return files;
+}
+
+function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {} }) {
+  const files = archiveFiles(zip);
+  assert.equal(files.size, 2);
+  let png, json;
+  for (const [name, bytes] of files) {
     if (/\.png$/i.test(name)) {
       assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', name);
       assert.equal(bytes.readUInt32BE(16), 6 * size);
       assert.equal(bytes.readUInt32BE(20), 4 * size);
       assert.equal(bytes[25], 6, 'expected RGBA artwork');
-      png++;
+      png = bytes;
     } else {
       const meta = JSON.parse(bytes.toString('utf8'));
       assert.equal(meta.size, size);
       assert.equal(meta.frames.length, 24);
-      assert.equal(meta.durationMs, 24000 / fps);
+      const ticks = 24 + Object.values(holds).reduce((extra, hold) => extra + hold - 1, 0);
+      assert.ok(Math.abs(meta.durationMs - ticks * 1000 / fps) < 0.01, motion + ' cycle duration');
       assert.equal(meta.fps, fps);
       assert.equal(meta.flip, flip);
       assert.equal(meta.loop, loop);
       // Displacement is signed frame pixels per cycle, independent of preview scale.
-      const travel = (flip ? -1 : 1) * size * ({ walk: 0.272, ball: 2.64 })[motion];
+      const travel = (flip ? -1 : 1) * size * ({ idle: 0, wave: 0, walk: 0.272, ball: 2.64 })[motion];
       assert.ok(Number.isFinite(meta.travelX), motion + ' travelX must be numeric');
       assert.ok(Math.abs(meta.travelX - travel) <= Math.abs(travel) * 0.03,
         motion + ' expected travel near ' + travel + 'px, got ' + meta.travelX);
+      let elapsed = 0;
       for (const [i, f] of meta.frames.entries()) {
         assert.deepEqual([f.index, f.x, f.y, f.w, f.h], [i, (i % 6) * size, Math.floor(i / 6) * size, size, size]);
+        const expected = (holds[i] ?? 1) * 1000 / fps;
+        assert.ok(Number.isFinite(f.durationMs) && Math.abs(f.durationMs - expected) < 0.01,
+          motion + ' frame ' + i + ' expected ' + expected + 'ms, got ' + f.durationMs);
+        elapsed += f.durationMs;
       }
-      json++;
+      assert.ok(Math.abs(elapsed - meta.durationMs) < 0.01, motion + ' frame durations sum to cycle');
+      json = meta;
     }
   }
   assert.ok(png && json, 'ZIP must contain PNG artwork and JSON metadata');
+  assert.ok(files.has(json.image) && files.has(json.id + '.json'));
+  return { png, json };
+}
+
+// Decode both delivered formats with the browser. Compare all four channels
+// in each cell, including the empty area where the last pose used to be.
+async function compareFrames({ sheet, frames, size }) {
+  async function decode(src) {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + src;
+    await img.decode();
+    return img;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const pixels = (img, x, y) => {
+    ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(img, x, y, size, size, 0, 0, size, size);
+    return ctx.getImageData(0, 0, size, size).data;
+  };
+  const atlas = await decode(sheet);
+  for (const [i, src] of frames.entries()) {
+    const expected = pixels(atlas, i % 6 * size, Math.floor(i / 6) * size);
+    const img = await decode(src);
+    if (img.naturalWidth !== size || img.naturalHeight !== size) throw new Error('Wrong cell size ' + i);
+    const actual = pixels(img, 0, 0);
+    if (actual[3] || !actual.some((v, j) => j % 4 === 3 && v === 255)) throw new Error('Bad alpha ' + i);
+    if (actual.some((v, j) => v !== expected[j])) throw new Error('Different PNG pixels at ' + i);
+  }
+  return frames.length;
+}
+
+// Compare each neighbour's exposed pixels to the overlay, without relying on a tint.
+async function onionPixels(canvas) {
+  const scrub = document.querySelector('#kit-scrub'), selected = Number(scrub.value);
+  const pixels = () => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+  const overlay = pixels();
+  document.querySelector('#kit-onion').click();
+  const plain = [];
+  for (const index of [selected - 1, selected + 1, selected]) {
+    scrub.value = String(index);
+    scrub.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    plain.push(pixels());
+  }
+  const [before, after, current] = plain;
+  let previous = 0, next = 0;
+  for (let i = 3; i < overlay.length; i += 4) {
+    if (current[i] > 2 || overlay[i] < 5 || overlay[i] > 250) continue;
+    if (before[i] > 200 && after[i] < 5) previous++;
+    if (after[i] > 200 && before[i] < 5) next++;
+  }
+  return { previous, next };
+}
+
+// Read the transport at display refresh rate. Both timings use the same
+// browser clock, so Playwright command latency cannot shorten a hold.
+async function playbackDurations() {
+  const scrub = document.querySelector('#kit-scrub'), play = document.querySelector('#kit-play');
+  const start = Number(scrub.value), times = [performance.now()];
+  play.click();
+  while (times.length < 3 && performance.now() - times[0] < 3000) {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (Number(scrub.value) === start + times.length) times.push(performance.now());
+  }
+  play.click();
+  return { held: times[1] - times[0], normal: times[2] - times[1] };
 }
 
 // The checkerboard is behind the transparent canvas. Measure the actual
@@ -105,6 +192,14 @@ async function verify(browser, width, height) {
   });
   const stage = el('#kit-stage'), scrub = el('#kit-scrub'), play = el('#kit-play');
   const travel = el('#kit-travel'), grid = el('#kit-grid'), flip = el('#kit-flip');
+  const onion = el('#kit-onion'), hold = el('#kit-hold'), reset = el('#kit-reset-timing');
+  const speed = el('#kit-speed'), drawing = 9;
+  const duration = async (ticks, fps) => {
+    const label = await el('#kit-info').innerText();
+    const match = label.match(/(\d+(?:\.\d+)?)\s*(ms|s(?:ec(?:ond)?s?)?)\b/i);
+    const seconds = match && Number(match[1]) / (match[2] === 'ms' ? 1000 : 1);
+    check(ticks + ' ticks at ' + fps + ' fps: ' + label, match && Math.abs(seconds - ticks / fps) < 0.01);
+  };
   const frame = () => stage.evaluate(async canvas => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return canvas.toDataURL();
@@ -119,7 +214,7 @@ async function verify(browser, width, height) {
   await page.evaluate(() => document.fonts.ready);
   await fit('initial layout');
   for (const selector of ['#kit-stage', '#kit-play', '#kit-scrub', '#kit-speed', '#kit-loop', '#kit-flip', '#kit-grid',
-    '#kit-download', ...motions.map(id => '[data-motion="' + id + '"]')]) {
+    '#kit-download', '#kit-onion', '#kit-hold', ...motions.map(id => '[data-motion="' + id + '"]')]) {
     const control = el(selector);
     const box = await control.boundingBox();
     check(selector + ' visible', await control.isVisible() && box && box.x >= -1 && box.x + box.width <= width + 1);
@@ -128,6 +223,54 @@ async function verify(browser, width, height) {
   check('24 frames at rest', await scrub.evaluate(r => r.type === 'range' && r.min === '0' && r.max === '23' && r.value === '0'));
   check('reduced motion starts paused', /^Play/i.test(await play.getAttribute('aria-label')));
   check('travel defaults off', await travel.getAttribute('aria-pressed') === 'false');
+
+  await el('[data-motion="wave"]').click();
+  check('onion defaults off', await onion.getAttribute('aria-pressed') === 'false');
+  await grid.click();
+  await play.click();
+  await onion.click();
+  check('onion pauses playback', await onion.getAttribute('aria-pressed') === 'true' &&
+    /^Play/i.test(await play.getAttribute('aria-label')));
+  await seek(drawing);
+  const ghosts = await stage.evaluate(onionPixels);
+  check('both adjacent drawings are translucent', ghosts.previous > 8 && ghosts.next > 8);
+  check('onion switches off', await onion.getAttribute('aria-pressed') === 'false');
+  await grid.click();
+
+  check('one to eight ticks', await hold.evaluate(select =>
+    [...select.options].map(option => option.value).join() === '1,2,3,4,5,6,7,8'));
+  check('uniform timing initially', await hold.inputValue() === '1');
+  await duration(24, 12);
+  await hold.selectOption('3');
+  await duration(26, 12);
+  check('hold editable', await hold.inputValue() === '3' && await reset.isEnabled());
+  await fit('custom timing');
+  await seek(drawing + 1);
+  check('adjacent drawing still one tick', await hold.inputValue() === '1');
+  await el('[data-motion="idle"]').click();
+  await seek(drawing);
+  check('independent idle timing', await hold.inputValue() === '1');
+  await duration(24, 12);
+  await hold.selectOption('8');
+  await duration(31, 12);
+  await reset.click();
+  await seek(drawing);
+  check('reset restores one tick', await hold.inputValue() === '1');
+  await duration(24, 12);
+  await el('[data-motion="wave"]').click();
+  await seek(drawing);
+  check('idle reset preserves wave hold', await hold.inputValue() === '3');
+  await speed.selectOption('0.5');
+  await duration(26, 6);
+  check('hold survives speed change', await hold.inputValue() === '3');
+  if (width === 1440) {
+    const { held, normal } = await page.evaluate(playbackDurations);
+    // At 6 fps the held drawing lasts 500 ms and its successor about 167 ms.
+    check('3:1 playback durations ' + held + '/' + normal,
+      Math.abs(held - 500) < 90 && Math.abs(normal - 1000 / 6) < 90 && held > normal * 1.8);
+  }
+  await speed.selectOption('1');
+  await duration(26, 12);
 
   const poses = new Set();
   for (const id of motions) {
@@ -171,9 +314,9 @@ async function verify(browser, width, height) {
       check(selector + ' toggle', await button.getAttribute('aria-pressed') === expected);
     }
   }
-  for (const speed of ['1.5', '1', '0.5']) {
-    await el('#kit-speed').selectOption(speed);
-    check('speed ' + speed, await el('#kit-speed').inputValue() === speed);
+  for (const rate of ['1.5', '1', '0.5']) {
+    await speed.selectOption(rate);
+    check('speed ' + rate, await speed.inputValue() === rate);
   }
   await seek(0);
   await play.click();
@@ -184,21 +327,44 @@ async function verify(browser, width, height) {
   check('paused frame holds', await frame() === await frame());
   await fit('controls');
 
-  async function downloadKit(settings) {
-    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), el('#kit-download').click()]);
+  async function downloadFile(button, extension) {
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), el(button).click()]);
     try {
       const source = new URL(download.url());
-      check('local blob ZIP', source.protocol === 'blob:' && source.origin === kit.origin && /\.zip$/i.test(download.suggestedFilename()));
+      check('local blob ' + extension, source.protocol === 'blob:' && source.origin === kit.origin &&
+        download.suggestedFilename().endsWith(extension));
       const chunks = [];
       for await (const chunk of await download.createReadStream()) chunks.push(chunk);
-      verifyArchive(Buffer.concat(chunks), settings);
-      passed++;
+      return Buffer.concat(chunks);
     } finally {
       await download.delete();
     }
   }
+  async function downloadKit(settings, sequence = false) {
+    const format = el('#kit-format');
+    await format.selectOption('sheet');
+    const { png, json } = verifyArchive(await downloadFile('#kit-download', '.zip'), settings);
+    passed++;
+    if (!sequence) return png;
+    await format.selectOption('frames');
+    const files = archiveFiles(await downloadFile('#kit-download', '-frames.zip'));
+    check('one sequence entry per frame and manifest', files.size === 25);
+    const clip = JSON.parse(files.get(json.id + '.json').toString('utf8'));
+    const { image, rows, columns, width, height, frames, ...shared } = json;
+    const names = frames.map(f => json.id + '-frame-' + String(f.index + 1).padStart(2, '0') + '.png');
+    assert.deepEqual(clip, { ...shared, frames: frames.map(({ index, w, h, durationMs }) =>
+      ({ index, w, h, durationMs, image: names[index] })) });
+    const count = await page.evaluate(compareFrames, {
+      size: json.size, sheet: png.toString('base64'), frames: names.map(name => files.get(name).toString('base64'))
+    });
+    check(settings.motion + ' sequence matches the sprite sheet', count === 24);
+    const selected = Number(await scrub.inputValue());
+    const still = await downloadFile('#kit-still', names[selected]);
+    check('still matches selected drawing', still.equals(files.get(names[selected])));
+    return png;
+  }
   if (width === 1440) {
-    await downloadKit({ motion: 'ball', size: 384, fps: 6, flip: false, loop: true });
+    await downloadKit({ motion: 'ball', size: 384, fps: 6, flip: false, loop: true }, true);
     await el('[data-motion="walk"]').click();
     await el('#kit-size').selectOption('128');
     await el('#kit-speed').selectOption('1');
@@ -207,7 +373,28 @@ async function verify(browser, width, height) {
     await travel.click();
     check('mirrored one-shot travel preview', await travel.getAttribute('aria-pressed') === 'true' &&
       await flip.getAttribute('aria-pressed') === 'true' && await el('#kit-loop').getAttribute('aria-pressed') === 'false');
-    await downloadKit({ motion: 'walk', size: 128, fps: 12, flip: true, loop: false });
+    await downloadKit({ motion: 'walk', size: 128, fps: 12, flip: true, loop: false }, true);
+
+    await el('[data-motion="wave"]').click();
+    await seek(drawing);
+    await speed.selectOption('0.5');
+    check('wave hold retained for export', await hold.inputValue() === '3');
+    const settings = { motion: 'wave', size: 128, fps: 6, flip: true, loop: false, holds: { [drawing]: 3 } };
+    const clean = await downloadKit(settings);
+    await onion.click();
+    check('onion visible during export', await onion.getAttribute('aria-pressed') === 'true');
+    check('onion stays out of exported sheet', clean.equals(await downloadKit(settings, true)));
+    await onion.click();
+    await reset.click();
+    await duration(24, 6);
+    await downloadKit({ ...settings, holds: {} });
+  } else if (width === 390) {
+    await el('[data-motion="idle"]').click();
+    await el('#kit-size').selectOption('256');
+    await el('#kit-strip button').nth(22).click();
+    check('phone selects frame 23', await scrub.inputValue() === '22');
+    await hold.selectOption('4');
+    await downloadKit({ motion: 'idle', size: 256, fps: 6, flip: false, loop: true, holds: { 22: 4 } }, true);
   }
   await page.close();
 }
