@@ -84,8 +84,8 @@ async function verify(browser, width, height) {
   await page.evaluate(() => document.fonts.ready);
   check('default overview', await el('h1').count() === 1 && await el('#ov-title').isVisible());
   await fit('home');
-  const asset = 'assets/rocky-character-v3.png';
-  check('approved portrait link', await el('#ov-portrait').getAttribute('href') === 'portrait.html#cobalt' &&
+  const asset = 'assets/rocky-ink.png';
+  check('ink portrait link', await el('#ov-portrait').getAttribute('href') === 'portrait.html#ink' &&
     await el('#ov-portrait').getAttribute('target') === '_blank' && await portrait.getAttribute('src') === asset);
   const decoded = async (img, path) => {
     await img.decode();
@@ -112,7 +112,7 @@ async function verify(browser, width, height) {
     }
     return true;
   };
-  check('original 2D portrait decoded', await portrait.evaluate(decoded, asset));
+  check('ink portrait decoded', await portrait.evaluate(decoded, asset));
   check('portrait fits without cropping', await portrait.evaluate(portraitFits, false));
   check('static artwork without pose controls', await el('#overview canvas, #ov-motion, [data-pose], #ov-rig').count() === 0);
 
@@ -165,11 +165,11 @@ async function verify(browser, width, height) {
   const characterArt = el('#character #ov-character-art');
   const characterImage = characterArt.locator('img');
   await characterImage.waitFor();
-  check('character portrait opens the marked portrait', await characterArt.getAttribute('href') === 'portrait.html#cobalt' &&
+  check('character portrait opens the marked portrait', await characterArt.getAttribute('href') === 'portrait.html#ink' &&
     await characterArt.getAttribute('target') === '_blank' && await characterImage.evaluate(decoded, asset));
   check('prominent character portrait on arrival', await characterImage.evaluate(portraitFits, true));
-  for (const [colour, path] of [['stone', 'assets/rocky-character-v2.png'], ['ink', 'assets/rocky-ink.png'],
-    ['shell', 'assets/rocky-shell.png'], ['cobalt', asset]]) {
+  for (const [colour, path] of [['stone', 'assets/rocky-character-v2.png'], ['cobalt', 'assets/rocky-character-v3.png'],
+    ['shell', 'assets/rocky-shell.png'], ['ink', asset]]) {
     await el('#character [data-colour="' + colour + '"]').click();
     check('portrait colour ' + colour, await el('#character [data-colour][aria-pressed=true]').getAttribute('data-colour') === colour &&
       await characterArt.getAttribute('href') === (colour === 'stone' ? path : 'portrait.html#' + colour) &&

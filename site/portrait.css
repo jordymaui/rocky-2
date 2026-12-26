@@ -2,9 +2,21 @@
    The source for the silhouette is the same vector file used by the masthead. */
 .rock-plate{display:block;position:relative;aspect-ratio:1;isolation:isolate;--x:48.3%;--y:42.5%;--w:9.3%;--angle:-6deg}
 .rock-plate>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
-.rock-plate[data-art=shell]{--x:47.9%;--y:49.5%;--w:8.5%}
+.rock-plate[data-art=shell]{--x:49.8%;--y:48.2%;--w:7.5%}
 .rock-plate[data-placement=arm]{--x:85.5%;--y:25.15%;--w:6.05%;--angle:23deg}
-.rock-plate[data-placement=arm][data-art=shell]{--x:64.35%;--y:39.85%;--w:5.8%;--angle:-10deg}
+.rock-plate[data-placement=arm][data-art=shell]{--x:77.1%;--y:38.4%;--w:4.9%;--angle:23deg}
+/* Two static reflections on the near side of the clear enclosure. */
+.glazing{display:none}
+.rock-plate[data-art=shell] .glazing{display:block;position:absolute;inset:0;pointer-events:none;z-index:2}
+.glazing::before,.glazing::after{content:"";display:block;position:absolute;inset:0}
+.glazing::before{
+  background:linear-gradient(128deg,#fff9 10%,#fff2 41%,#fff0 47%);
+  clip-path:polygon(10% 39%,26.7% 30.2%,41% 24.5%,29% 34%,31% 34%,19% 41%,25% 36%,9% 44%)
+}
+.glazing::after{
+  background:linear-gradient(145deg,#e4ffff15 46%,#e4ffff68 77%,#e4ffff0a 90%);
+  clip-path:polygon(57% 80%,75% 66%,70% 72%,88% 60%,82% 69%,64% 78%,73% 71%)
+}
 .rock-plate[data-art=stone]::after,.rock-plate[data-art=stone]::before{display:none}
 .rock-plate::after,.rock-plate::before{
   content:"";pointer-events:none;position:absolute;left:var(--x);top:var(--y);

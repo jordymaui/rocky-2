@@ -75,8 +75,8 @@ const RockyOverview = (() => {
             <g transform="rotate(-17 310 242)" fill="none" stroke="currentColor"><ellipse cx="310" cy="242" rx="294" ry="143"/><ellipse cx="310" cy="242" rx="275" ry="130" stroke-dasharray="2 7"/><circle cx="16" cy="242" r="5" fill="currentColor"/><circle cx="604" cy="242" r="4" fill="var(--paper)"/></g>
             <path fill="currentColor" d="M115 85q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17m394 288q1 20 20 21-19 1-20 21-1-20-20-21 19-1 20-21M95 138q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
           </svg>
-          <a id="ov-portrait" href="portrait.html#cobalt" target="_blank" rel="noopener" aria-label="Open the full-size Rocky illustration in a new tab">
-            <i class="rock-plate" data-art="cobalt"><img src="assets/rocky-character-v3.png" width="1254" height="1254" fetchpriority="high" alt="Rocky with five jointed limbs and a cracked Maui palm in the deep blue stone"></i>
+          <a id="ov-portrait" href="portrait.html#ink" target="_blank" rel="noopener" aria-label="Open the full-size Rocky illustration in a new tab">
+            <i class="rock-plate" data-art="ink"><img src="assets/rocky-ink.png" width="1254" height="1254" fetchpriority="high" alt="Ink portrait of Rocky with five jointed limbs and a cracked Maui palm in the deep blue stone"></i>
           </a>
         </div>
       </figure>
@@ -206,20 +206,20 @@ const RockyOverview = (() => {
             <p>Five limbs, no eyes and strong opinions about my engineering.</p>
           </div>
           <figure class="ov-model">
-            <a id="ov-character-art" href="portrait.html#cobalt" target="_blank" rel="noopener" aria-label="Open the full-size Rocky portrait in a new tab">
+            <a id="ov-character-art" href="portrait.html#ink" target="_blank" rel="noopener" aria-label="Open the full-size Rocky portrait in a new tab">
               <svg viewBox="0 0 440 440" aria-hidden="true">
                 <circle cx="220" cy="220" r="186" fill="var(--paper)"/>
                 <circle cx="220" cy="220" r="199" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="2 6"/>
                 <path fill="currentColor" d="M67 49q1 22 22 23-21 1-22 23-1-22-22-23 21-1 22-23M38 100q0 10 10 11-10 0-10 11-1-11-11-11 10-1 11-11M379 323q1 18 18 19-17 0-18 19-1-19-18-19 17-1 18-19"/>
               </svg>
-              <i class="rock-plate" data-art="cobalt"><img src="assets/rocky-character-v3.png" width="1254" height="1254" alt="Rocky, a five-limbed stone engineer in cobalt, raising one limb in greeting"></i>
+              <i class="rock-plate" data-art="ink"><img src="assets/rocky-ink.png" width="1254" height="1254" alt="A cobalt ink portrait of Rocky with the cracked Maui palm on his front plate"><b class="glazing" aria-hidden="true"></b></i>
               <span aria-hidden="true">${icon('external')}</span>
             </a>
             <figcaption><div class="ov-colours" role="group" aria-label="Rocky artwork">
-              <button data-colour="cobalt" aria-pressed="true">Cobalt</button>
-              <button data-colour="stone" aria-pressed="false">Stone</button>
-              <button data-colour="ink" aria-pressed="false">Ink</button>
+              <button data-colour="ink" aria-pressed="true">Ink</button>
               <button data-colour="shell" aria-pressed="false">Ball</button>
+              <button data-colour="cobalt" aria-pressed="false">Cobalt</button>
+              <button data-colour="stone" aria-pressed="false">Stone</button>
             </div></figcaption>
           </figure>
           <div class="ov-dialogue">
@@ -296,7 +296,7 @@ const RockyOverview = (() => {
       cobalt:['rocky-character-v3.png','Rocky, a five-limbed stone engineer in cobalt, raising one limb in greeting'],
       stone:['rocky-character-v2.png','Rocky in natural stone, raising one limb in greeting'],
       ink:['rocky-ink.png','A cobalt ink portrait of Rocky with the cracked Maui palm on his front plate'],
-      shell:['rocky-shell.png','Rocky in his faceted protective ball, resting one hand against the clear shell']
+      shell:['rocky-shell.png','Rocky standing inside his faceted protective ball, one arm raised in greeting']
     };
     colours.forEach(button=>button.onclick=()=>{
       const [file,description]=portraits[button.dataset.colour];
