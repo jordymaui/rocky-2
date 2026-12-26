@@ -8,7 +8,9 @@ The stills use the same [Maui palm](../site/assets/palm-maui-blue.svg) as the he
 
 ## Motion lab
 
-[Open the kit](https://rocky-2.vercel.app/animation-kit.html). The animated subject is a separate orange camera robot designed for testing. The illustrated Rocky portraits are still images. The lab plays pre-rendered frames with a 2D canvas and works independently of the Mac mini.
+[Walk](https://rocky-2.vercel.app/animation-kit.html#walk), [Wave](https://rocky-2.vercel.app/animation-kit.html#wave) and [Goodbye](https://rocky-2.vercel.app/animation-kit.html#goodbye) each have 24 drawings and play in place. In Goodbye, Rocky braces one arm and runs two gold fingertips along its ridges. Three feet stay planted as his wrist turns, his fingertips slide back up and both arms lower. The normal loop lasts two seconds. Old Rocky Ball links now open Goodbye.
+
+The [original test rig](https://rocky-2.vercel.app/animation-kit.html#robot) retains these four separate clips.
 
 | Clip | What to inspect |
 | --- | --- |
@@ -23,9 +25,9 @@ Drag the timeline, select one of the 24 thumbnails or use the arrow buttons. On 
 
 **Hold** sets the duration of the selected drawing from 1× to 8×. For example, pick Wave, select drawing 06 and set Hold to 3×. At 12 fps that hand position lasts 250 ms. The other 23 drawings each last about 83 ms. The full wave now lasts about 2.17 seconds. The strip marks each extended drawing with its multiplier. Speed changes the rate of the whole clip. Reset timing clears the holds on the selected clip. Changing clips preserves holds until the page reloads.
 
-For Walk and Ball, choose **Travel** to watch one full cycle over a fixed ground line. The preview scales to show the whole route, then resets to the starting position for each replay. Turn Travel off to inspect the larger subject in place.
+For the test robot’s sideways Walk or Ball, choose **Travel** to watch one full cycle over a fixed ground line. The preview scales to show the whole route, then resets to the starting position for each replay. Turn Travel off to inspect the larger subject in place.
 
-Every ZIP includes a signed `travelX` distance in the JSON file. It describes horizontal motion in pixels for one cycle at the exported frame size. Pose the sprite at its initial position plus `travelX * frameNumber / count`, using a zero-based frame number that keeps increasing across loops. Advance only when the next drawing appears. During a hold, both the drawing and position stay fixed. Index the drawing with `frameNumber % count`. At 384 pixels a walk cycle covers about 104 pixels and a full turn of the outer tread covers about 1,015 pixels. Mirror reverses the sign. Idle and Wave have zero displacement. Preview zoom does not change the export.
+Every ZIP includes a signed `travelX` distance in the JSON file. It describes horizontal motion in pixels for one cycle at the exported frame size. Pose the sprite at its initial position plus `travelX * frameNumber / count`, using a zero-based frame number that keeps increasing across loops. Advance only when the next drawing appears. During a hold, both the drawing and position stay fixed. Index the drawing with `frameNumber % count`. For the test robot at 384 pixels, a walk cycle covers about 104 pixels and a full turn of the outer tread covers about 1,015 pixels. Mirror reverses the sign. Idle and Wave have zero displacement. Preview zoom does not change the export.
 
 ### Export formats
 

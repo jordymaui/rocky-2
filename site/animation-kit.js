@@ -20,7 +20,7 @@ const models = {
   },
   rocky: {
     name: 'Rocky', label: 'Rocky', prefix: 'ink', file: 'rocky',
-    start: 'walk', distance: { wave: 0, walk: 0, ball: ballDistance }
+    start: 'walk', distance: { wave: 0, walk: 0, goodbye: 0 }
   }
 };
 for (const model of Object.values(models)) {
@@ -139,6 +139,20 @@ function walkShadows(center, height, size) {
   ctx.restore();
 }
 
+function goodbyeShadows(center, height, size) {
+  // Three planted tips, in the 1344-unit drawing space of the farewell.
+  ctx.save();
+  ctx.translate(center, height / 2);
+  const scale = size / 1344;
+  ctx.scale(flip ? -scale : scale, scale);
+  ctx.translate(-587, -690);
+  contactShadow(590, 1150, 580, 100, .21);
+  contactShadow(130, 1224, 123, 23, .31);
+  contactShadow(349, 1128, 93, 17, .26);
+  contactShadow(1009, 1146, 114, 21, .30);
+  ctx.restore();
+}
+
 function redraw() {
   if (!sheets.has(motion)) return;
   const {width, height} = stage;
@@ -151,6 +165,7 @@ function redraw() {
   ctx.clearRect(0, 0, width, height);
   if (!grid) {
     if (model === models.rocky && motion === 'walk') walkShadows(center, height, size);
+    else if (motion === 'goodbye') goodbyeShadows(center, height, size);
     else if (model === models.rocky && motion === 'wave') contactShadow(center, baseline, size * .49, size * .062, .23);
     else contactShadow(center, baseline - size * .006, size * .35, size * .05, .27);
     if (distance[motion]) {
@@ -371,7 +386,7 @@ async function selectCharacter(id, clip = models[id].start) {
     if (request !== selection) return;
     sheets.set(name, sheet);
     const thumb = button.firstChild;
-    paint(thumb.getContext('2d'), sheet, { idle: 0, wave: 8, walk: 3, ball: 5 }[name], thumb.width);
+    paint(thumb.getContext('2d'), sheet, { idle: 0, wave: 8, walk: 3, goodbye: 5, ball: 5 }[name], thumb.width);
     button.disabled = false;
     if (!started) {
       started = true;
@@ -388,6 +403,7 @@ async function selectCharacter(id, clip = models[id].start) {
 }
 
 function selectFromURL() {
+  if (location.hash === '#ball') history.replaceState(null, '', '#goodbye');
   const hash = location.hash.slice(1);
   const robot = hash === 'robot' || (!hash && new URLSearchParams(location.search).get('character') === 'robot');
   selectCharacter(robot ? 'robot' : 'rocky', models.rocky.timings.has(hash) ? hash : undefined);

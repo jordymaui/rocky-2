@@ -59,7 +59,7 @@ function verifyArchive(zip, { motion, size, fps, flip, loop, holds = {}, rocky =
       assert.equal(meta.flip, flip);
       assert.equal(meta.loop, loop);
       // Displacement is signed frame pixels per cycle, independent of preview scale.
-      const travel = (flip ? -1 : 1) * size * ({ idle: 0, wave: 0, walk: rocky ? 0 : 0.272, ball: 2.64 })[motion];
+      const travel = (flip ? -1 : 1) * size * ({ idle: 0, wave: 0, goodbye: 0, walk: rocky ? 0 : 0.272, ball: 2.64 })[motion];
       assert.ok(Number.isFinite(meta.travelX), motion + ' travelX must be numeric');
       assert.ok(Math.abs(meta.travelX - travel) <= Math.abs(travel) * 0.03,
         motion + ' expected travel near ' + travel + 'px, got ' + meta.travelX);
@@ -98,6 +98,7 @@ async function compareFrames({ sheet, frames, size, source, flip }) {
     return ctx.getImageData(0, 0, size, size).data;
   };
   const atlas = await decode(sheet);
+  const footprints = [];
   // Check the original WebP independently. Comparing two matching exports
   // alone cannot detect the wrong character, cell or direction in both.
   const original = new Image();
@@ -115,6 +116,20 @@ async function compareFrames({ sheet, frames, size, source, flip }) {
     const actual = pixels(img, 0, 0);
     if (actual[3] || !actual.some((v, j) => j % 4 === 3 && v === 255)) throw new Error('Bad alpha ' + i);
     if (actual.some((v, j) => v !== expected[j])) throw new Error('Different PNG pixels at ' + i);
+    // Sample the planted feet independently of the moving arm and preview shadows.
+    if (source === 'assets/ink-goodbye.webp') {
+      let left = size, right = -1, bottom = 0;
+      for (let y = Math.round(size * 0.82); y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (actual[(y * size + x) * 4 + 3] < 128) continue;
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          bottom = y;
+        }
+      }
+      if (right - left < size / 2) throw new Error('Missing support at drawing ' + i);
+      footprints.push([left, right, bottom]);
+    }
     if (source) {
       const raw = pixels(original, i % 6 * size, Math.floor(i / 6) * size);
       for (let y = 0; y < size; y++) {
@@ -128,6 +143,9 @@ async function compareFrames({ sheet, frames, size, source, flip }) {
         }
       }
     }
+  }
+  if (footprints.some(p => p.some((v, i) => Math.abs(v - footprints[0][i]) > size * 0.02))) {
+    throw new Error('Goodbye support points drift during the arm gesture');
   }
   return frames.length;
 }
@@ -318,6 +336,7 @@ async function verify(browser, width, height) {
   check('24 frames at rest', await scrub.evaluate(r => r.type === 'range' && r.min === '0' && r.max === '23' && r.value === '0'));
   check('reduced motion starts paused', /^Play/i.test(await play.getAttribute('aria-label')));
   check('travel defaults off', await travel.getAttribute('aria-pressed') === 'false');
+  check('no Goodbye on the test rig', await el('[data-motion="goodbye"]').isHidden());
 
   await el('[data-motion="wave"]').click();
   check('onion defaults off', await onion.getAttribute('aria-pressed') === 'false');
@@ -372,6 +391,7 @@ async function verify(browser, width, height) {
     await el('[data-motion="' + id + '"]').click();
     check(id + ' selected', await el('[data-motion][aria-pressed=true]').getAttribute('data-motion') === id);
     const canTravel = id === 'walk' || id === 'ball';
+    if (id === 'ball') check('test ball keeps the robot URL', new URL(page.url()).hash === '#robot');
     check(id + ' travel visibility', await travel.isVisible() === canTravel);
     if (/^Pause/i.test(await play.getAttribute('aria-label'))) await play.click();
     await seek(7);
@@ -447,6 +467,10 @@ async function verify(browser, width, height) {
     const clip = JSON.parse(files.get(json.id + '.json').toString('utf8'));
     const { image, rows, columns, width, height, frames, ...shared } = json;
     const names = frames.map(f => json.id + '-frame-' + String(f.index + 1).padStart(2, '0') + '.png');
+    if (settings.motion === 'goodbye') {
+      const unique = new Set(names.map(name => crc32(files.get(name))));
+      check('Goodbye contains at least eight distinct drawings', unique.size >= 8);
+    }
     assert.deepEqual(clip, { ...shared, frames: frames.map(({ index, w, h, durationMs }) =>
       ({ index, w, h, durationMs, image: names[index] })) });
     const count = await page.evaluate(compareFrames, {
@@ -526,20 +550,13 @@ async function verify(browser, width, height) {
   check('Rocky retains its own hold', await hold.inputValue() === '4');
   await reset.click();
   await grid.click();
-  for (const motion of ['walk', 'wave', 'ball']) {
+  check('no Ball on Rocky', await el('[data-motion="ball"]').isHidden());
+  for (const motion of ['walk', 'wave', 'goodbye']) {
     await el('[data-motion="' + motion + '"]').click();
     check('Rocky ' + motion + ' stage', (await stage.getAttribute('aria-label')).toLowerCase() === 'rocky, ' + motion);
-    check('Rocky ' + motion + ' travel visibility', await travel.isVisible() === (motion === 'ball'));
-    if (motion === 'walk') {
-      check('Rocky front walk stays centred', Math.abs(await stage.evaluate(displacement, true)) < 0.05);
-    } else if (motion === 'ball') {
-      await travel.click();
-      const right = await stage.evaluate(displacement, true);
-      await flip.click();
-      const left = await stage.evaluate(displacement, true);
-      check('Rocky ball crosses the stage both ways', right > 0.4 && left < -0.4 && Math.abs(right + left) < 0.03);
-      await flip.click();
-      await travel.click();
+    check('Rocky ' + motion + ' travel hidden', await travel.isHidden());
+    if (motion === 'walk' || motion === 'goodbye') {
+      check('Rocky ' + motion + ' stays centred', Math.abs(await stage.evaluate(displacement, true)) < 0.05);
     }
     await fit('Rocky ' + motion);
     if (width === 1440 || width === 390) {
@@ -550,6 +567,26 @@ async function verify(browser, width, height) {
       if (mirrored) await flip.click();
     }
   }
+  // Exercise first-load routing and real playback, including existing shared Ball links.
+  await page.goto('about:blank');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(kit.href + (width === 320 ? '#ball' : '#goodbye'));
+  await page.waitForSelector('#kit-play:enabled');
+  check('Rocky goodbye opens directly', new URL(page.url()).hash === '#goodbye' &&
+    await el('[data-motion="goodbye"]').getAttribute('aria-pressed') === 'true' &&
+    await el('[data-motion="ball"]').isHidden());
+  check('Goodbye autoplays on loop', /^Pause/i.test(await play.getAttribute('aria-label')) &&
+    await el('#kit-loop').getAttribute('aria-pressed') === 'true');
+  await seek(23);
+  const lastPose = await frame();
+  await play.click();
+  await page.waitForFunction(() => {
+    const current = Number(document.querySelector('#kit-scrub').value);
+    return current >= 3 && current < 10;
+  });
+  await play.click();
+  check('Goodbye wraps with visible movement', await frame() !== lastPose);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   if (width === 1440 || width === 390) {
     await page.goto(kit.href + '#robot');
     await verifyResume(page, check);

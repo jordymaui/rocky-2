@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5f0">
   <title>Animation kit · Rocky 2.0</title>
-  <meta name="description" content="Preview Rocky’s walk, wave and protective ball. Compare drawings, set the timing and export transparent sprites.">
+  <meta name="description" content="Preview Rocky’s walk, wave and Eridian goodbye. Compare drawings, set the timing and export transparent sprites.">
   <link rel="icon" type="image/svg+xml" href="assets/palm-maui-blue.svg">
   <link rel="preload" href="assets/MauiCreativeDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="animation-kit.css">
@@ -60,7 +60,8 @@
           <button type="button" data-motion="idle" aria-pressed="false" hidden><canvas width="120" height="120"></canvas>Idle</button>
           <button type="button" data-motion="wave" aria-pressed="false"><canvas width="120" height="120"></canvas>Wave</button>
           <button type="button" data-motion="walk" aria-pressed="true"><canvas width="120" height="120"></canvas>Walk</button>
-          <button type="button" data-motion="ball" aria-pressed="false"><canvas width="120" height="120"></canvas>Ball</button>
+          <button type="button" data-motion="goodbye" aria-pressed="false"><canvas width="120" height="120"></canvas>Goodbye</button>
+          <button type="button" data-motion="ball" aria-pressed="false" hidden><canvas width="120" height="120"></canvas>Ball</button>
         </div>
         <div class="options">
           <label>Speed <select id="kit-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
@@ -81,8 +82,8 @@
       </section>
     </div>
     <details><summary>How the kit works</summary>
-      <p>Choose Rocky for the ink drawings or Test rig for the orange camera robot. Each clip has 24 frames. Rocky walks toward the camera, keeping the front plate in view.</p>
-      <p>Turn on Travel to follow the ball or the test robot’s sideways walk over a fixed ground line. Each loop starts back at the first mark.</p>
+      <p>Choose Walk, Wave or Goodbye for Rocky. In Goodbye, watch his gold fingertips brush down the ridges on his other arm and back up. Each clip has 24 frames.</p>
+      <p>Choose Test rig for the orange camera robot. Travel follows its sideways walk or rolling ball over a fixed ground line. Each loop starts back at the first mark.</p>
       <p>Pick a drawing or drag the timeline to pause. Onion skin shows the previous pose in blue and the next in orange. The overlay, guides and ground stay out of all exports.</p>
       <p>Hold changes how long the selected drawing stays on screen. At 12 fps a 3× hold lasts 250 ms. Speed changes the whole clip. Each clip keeps its holds until you reset its timing or reload this page.</p>
       <p>Choose one sprite sheet or 24 numbered PNGs. The JSON lists each drawing’s duration in milliseconds and either its rectangle or its file name. Mirroring is already applied to the images.</p>
