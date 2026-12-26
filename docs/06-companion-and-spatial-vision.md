@@ -16,6 +16,8 @@ PC and Mac presence could use an app or supported desktop overlay. Phone presenc
 
 ## Voice brief
 
+The [character and voice notes](13-character-and-voice.md) connect the shooting script, production stills and interviews to [four example conversations](https://rocky-2.vercel.app/#character) and a set of checks for the coordinator.
+
 Film Rocky is the creative reference. Aim for short, direct, warm, curious language, distinctive alien character and intelligible speech. Audition the actual voice before selecting it. Do not confuse voice direction with a finished voice or claim an exact movie match. No audio was generated or embedded in this preview.
 
 Voice requires explicit activation, clear listening status, interruption, a stop control and a text alternative. Provider selection, consent, runtime integration and real-device testing remain future work.

@@ -28,6 +28,18 @@ const RockyOverview = (() => {
     }
   };
 
+  // Scripted examples only. No job, memory or microphone is attached to these controls.
+  const conversations = {
+    win: { label: 'A win', question: 'Did the test board survive the restart?',
+      reply: 'Five jobs before. Same five after. Even the little notes survived. Amaze, amaze, amaze!' },
+    doubt: { label: 'Pushback', question: 'Shall we just switch off OpenClaw?',
+      reply: 'No. You have one working Rocky. Why make zero? Test Hermes beside me first.' },
+    care: { label: 'Late night', question: 'One more fix before bed?',
+      reply: 'You said one more fix three fixes ago. Sleep, friend. Tomorrow we start with the red test.' },
+    curiosity: { label: 'A question', question: 'Can I have a big red button on the Stream Deck?',
+      reply: 'For starting everything or stopping everything, question? Very different button.' }
+  };
+
   function markup(icon) {
     const project = 'https://github.com/jordymaui/rocky-2';
     const grid = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h2m3 0h2m3 0h2M6 12h2m3 0h2m3 0h2M6 16h12"/></svg>';
@@ -36,7 +48,7 @@ const RockyOverview = (() => {
       <div class="ov-wrap">
         <a class="ov-logo" href="#overview" aria-label="Jordy Maui home"><img src="assets/palm-maui-blue.svg" width="32" height="36" alt="">JORDYMAUI</a>
         <nav aria-label="Rocky overview">
-          <a href="#overview">Overview</a><a href="#system">System map</a><a href="#trial">Hermes trial</a>
+          <a href="#overview">Overview</a><a href="#system">System map</a><a href="#trial">Hermes trial</a><a href="#character">Character</a>
         </nav>
         <a class="ov-guide" href="#vision">Field guide ${icon('external')}</a>
       </div>
@@ -144,6 +156,35 @@ const RockyOverview = (() => {
       </div>
       <div class="ov-next"><a href="#roadmap">Explore the full build plan ${icon('arrow')}</a><a href="#studio">Character studio ${icon('arrow')}</a></div>
     </section>
+    <section id="character" class="ov-character" aria-labelledby="ov-character-title" tabindex="-1">
+      <div class="ov-wrap">
+        <div class="ov-heading">
+          <div><div class="ov-number">03 &nbsp; / &nbsp; CHARACTER</div><h2 id="ov-character-title">MEET <em>ROCKY.</em></h2></div>
+          <p>A friend who checks the maths and tells me when my plan is terrible. Pick a moment to read a sample conversation.</p>
+        </div>
+        <div class="ov-dialogue">
+          <div class="ov-scenes" role="group" aria-label="Sample conversations">
+            ${Object.entries(conversations).map(([id,scene])=>`<button data-scene="${id}" aria-pressed="${id==='win'}">${scene.label}${icon('arrow')}</button>`).join('')}
+          </div>
+          <div class="ov-exchange" aria-live="polite" aria-atomic="true">
+            <span class="ov-number">Jordy</span><p id="ov-question"></p>
+            <span class="ov-number">Rocky</span><p id="ov-reply"></p>
+          </div>
+        </div>
+        <details id="ov-sources">
+          <summary>See the film stills ${icon('plus')}</summary>
+          <p>Rocky has five limbs and no face. In <i>Project Hail Mary</i>, a shift in his weight shows curiosity. His protective ball tips over its edges like a heavy die. These stills come from Framestore, the film’s visual effects team.</p>
+          <div>
+            <a href="https://www.framestore.com/sites/default/files/styles/image_gallery_mob_688x_387_/public/2026-11/PHM_CaseStudy_CG_Rocky_Image%203_Spa105_2500_v037_comp_1079_0.jpg?h=d1cb525d&amp;itok=91_hVG49" target="_blank" rel="noopener">Front view ${icon('external')}</a>
+            <a href="https://www.framestore.com/sites/default/files/styles/full_width_688_x_variable_height/public/2026-11/PHM_CaseStudy_CG_Rocky_Image%204_Fox074_1050_v012_comp_1070_0.jpg?itok=AuFv9SLG" target="_blank" rel="noopener">Hands at work ${icon('external')}</a>
+            <a href="https://www.framestore.com/sites/default/files/styles/image_gallery_mob_688x_387_/public/2026-11/PHM_CaseStudy_Ryland&amp;Rocky_Image6_Final_Doc093_1445_v002_scan_1076_0.jpg?h=d1cb525d&amp;itok=O6aRaIUV" target="_blank" rel="noopener">Protective ball ${icon('external')}</a>
+            <a href="https://www.framestore.com/sites/default/files/styles/image_gallery_mob_688x_387_/public/2026-11/PHM_CaseStudy_Image%2011_Final_Paw142_1570_v016_comp_1126.jpg?h=3b2e7b44&amp;itok=7QglUa5f" target="_blank" rel="noopener">Reaching for Grace ${icon('external')}</a>
+            <a href="https://www.framestore.com/work/project-hail-mary" target="_blank" rel="noopener">Framestore gallery ${icon('external')}</a>
+          </div>
+        </details>
+        <a class="ov-text ov-notes" href="${project}/blob/main/docs/13-character-and-voice.md" target="_blank" rel="noopener">Read the character and voice notes ${icon('external')}</a>
+      </div>
+    </section>
     <footer class="ov-end"><div class="ov-wrap"><a href="#overview">ROCKY <em>2.0</em></a><a href="${project}" target="_blank" rel="noopener">GitHub ${icon('external')}</a><a href="#overview">Back to top ${icon('arrow')}</a></div></footer>
     </div>`;
   }
@@ -164,7 +205,7 @@ const RockyOverview = (() => {
   }
 
   function scroll(fragment, first=false) {
-    const id=['system','trial','build'].includes(fragment)?fragment:'overview';
+    const id=['system','trial','build','character'].includes(fragment)?fragment:'overview';
     const target=document.getElementById(id);
     if(!target)return;
     const behavior=first||document.body.classList.contains('motion-paused')?'instant':'smooth';
@@ -183,6 +224,15 @@ const RockyOverview = (() => {
       control.click();control.focus({preventScroll:true});control.scrollIntoView({block:'center'});
     });
     mapDevice('all');
+    const scenes=scope.querySelectorAll('[data-scene]');
+    function selectScene(id) {
+      const sample=conversations[id];
+      scenes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===id)));
+      find('#ov-question').textContent='“'+sample.question+'”';
+      find('#ov-reply').textContent='“'+sample.reply+'”';
+    }
+    scenes.forEach(b=>b.onclick=()=>selectScene(b.dataset.scene));
+    selectScene('win');
     wireBuild(scope,signal);
     const prompt=find('#ov-prompt');
     prompt.textContent='I want to compare Hermes with Rocky 1.0 on this Mac mini. Start with a read-only preflight only. Report the running OpenClaw Gateway and CLI versions separately, current health, enabled Workboard and delegation features, active jobs by count, available disk and memory, last verified backup and restore test, and whether an existing disposable environment is available. Mark anything you cannot verify as unknown. Do not install, update, restart, pair, import, change settings, contact external services, start jobs or use paid APIs. Leave Telegram, credentials, memory and schedules untouched. Return a short redacted readiness report and the safest isolated trial plan. Stop there.';
@@ -193,7 +243,7 @@ const RockyOverview = (() => {
     };
     const links=scope.querySelectorAll('.ov-nav nav a');
     function mark(){
-      const current=['trial','system'].find(id=>find('#'+id).getBoundingClientRect().top<innerHeight*.38)||'overview';
+      const current=['character','trial','system'].find(id=>find('#'+id).getBoundingClientRect().top<innerHeight*.38)||'overview';
       links.forEach(a=>{if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
     }
     window.addEventListener('scroll',mark,{passive:true,signal});mark();

@@ -33,6 +33,10 @@ async function verify(browser, width, height) {
   const requests = [], unexpectedArt = [];
   await page.route('**/*', route => {
     const req = route.request(), url = new URL(req.url());
+    if (req.resourceType() === 'media') {
+      errors.push('Unexpected media request: ' + url.pathname);
+      return route.abort();
+    }
     if (/mineral|character3d|\/three[./]|\.(?:glb|gltf)$/i.test(url.pathname)) unexpectedArt.push(url.pathname);
     if (url.origin !== base.origin) return route.abort();
     if (url.pathname === '/__rocky/status') {
@@ -115,6 +119,31 @@ async function verify(browser, width, height) {
   const brief = await el('#ov-prompt').textContent();
   check('read-only brief ' + (fallback ? 'selected' : 'copied'), brief.includes('read-only') &&
     await page.evaluate(deny => deny ? window.getSelection().toString() : window.copiedBrief, fallback) === brief);
+
+  await page.goto(new URL('#character', base).href);
+  const scenes = el('#character button[data-scene]');
+  check('four dialogue scenes', await scenes.count() === 4);
+  const lines = async () => Promise.all(['#ov-question', '#ov-reply'].map(async id => (await el(id).innerText()).trim()));
+  const selected = id => scenes.evaluateAll((buttons, active) => buttons.some(b => b.dataset.scene === active) &&
+    buttons.every(b => b.getAttribute('aria-pressed') === String(b.dataset.scene === active)), id);
+  const original = await lines();
+  check('default win scene', await selected('win') && original[0] && original[1].includes('Amaze'));
+  let previous = original;
+  for (const id of ['doubt', 'care', 'curiosity', 'win']) {
+    await el('#character button[data-scene="' + id + '"]').click();
+    const current = await lines();
+    check('dialogue ' + id, await selected(id) && current.every((text, i) => text && text !== previous[i]));
+    await fit('dialogue ' + id);
+    previous = current;
+  }
+  assert.deepEqual(previous, original);
+  check('text-only dialogue', await el('#character audio, #character video').count() === 0);
+  await el('#ov-sources summary').click();
+  const sources = el('#ov-sources a[href]');
+  check('Framestore links open in new tabs', await sources.first().isVisible() && await sources.evaluateAll(links =>
+    links.length >= 3 && links.every(a => /(^|\.)framestore\.com$/i.test(a.hostname) && a.target === '_blank')));
+  await fit('open sources');
+
   if (width <= 900 && await el('.ov-guide').isHidden()) await page.goto(new URL('#vision', base).href);
   else await el('.ov-guide').click();
   await el('#hero-rocky').waitFor();
