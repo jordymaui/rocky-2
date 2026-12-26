@@ -40,6 +40,14 @@ const RockyOverview = (() => {
       reply: 'For starting everything or stopping everything, question? Very different button.' }
   };
 
+  const appDevices={phone:['iPhone','phone'],pc:['PC','desktop'],mini:['Mac mini','server']};
+  const providers={claude:'Claude',grok:'Grok',openai:'OpenAI',team:'Team'};
+  const demoSteps=[
+    ['Read the change','GitHub has revision 024.'],
+    ['Check the live site','The site still serves revision 023.'],
+    ['Review the evidence','Wait for 024 before announcing the release.']
+  ];
+
   function markup(icon) {
     const project = 'https://github.com/jordymaui/rocky-2';
     const grid = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h2m3 0h2m3 0h2M6 12h2m3 0h2m3 0h2M6 16h12"/></svg>';
@@ -48,9 +56,9 @@ const RockyOverview = (() => {
       <div class="ov-wrap">
         <a class="ov-logo" href="#overview" aria-label="Jordy Maui home"><img src="assets/palm-maui-blue.svg" width="32" height="36" alt="">JORDYMAUI</a>
         <nav aria-label="Rocky overview">
-          <a href="#overview">Overview</a><a href="#system">System map</a><a href="#trial">Hermes trial</a><a href="#character">Character</a>
+          <a href="#overview">Overview</a><a href="#system">System map</a><a href="#app">App</a><a href="#trial">Hermes trial</a><a href="#character">Rocky</a>
         </nav>
-        <a class="ov-guide" href="#vision">Field guide ${icon('external')}</a>
+        <a class="ov-guide" href="#vision" aria-label="Field guide"><span class="ov-wide">Field guide</span><span class="ov-short">Guide</span>${icon('external')}</a>
       </div>
     </header>
 
@@ -58,7 +66,7 @@ const RockyOverview = (() => {
       <div class="ov-copy">
         <span class="ov-kicker"><b aria-hidden="true"></b> Personal AI companion</span>
         <h1 id="ov-title">ROCKY <em>2.0</em></h1>
-        <p class="ov-lede">I’m building Rocky to coordinate a team of agents. When I leave my desk, I want to hear what they’ve finished through my Ray‑Bans.</p>
+        <p class="ov-lede">I’m building <a href="#app">one app</a> for Claude, Grok and OpenAI. Start a job on my PC, pick it up on my iPhone and hear the result through my Ray‑Bans.</p>
         <div class="ov-links"><a class="ov-primary" href="#system">See how it works ${icon('arrow')}</a><a class="ov-text" href="#trial">Compare systems ${icon('arrow')}</a></div>
       </div>
       <figure class="ov-figure">
@@ -108,7 +116,7 @@ const RockyOverview = (() => {
               <strong>One answer back to you</strong>
             </div>
           </div>
-          <div class="ov-answer"><p>Rocky 1.0 keeps its bot and memory. Hermes gets a separate test environment. Each new device needs its own connection and permission.</p><a class="ov-text" href="#trial">See the trial ${icon('arrow')}</a></div>
+          <div class="ov-answer"><p>Rocky’s app would share one job history across devices. OpenClaw coordinates the work for now. Hermes gets a separate trial.</p><a class="ov-text" href="#app">Try the app preview ${icon('arrow')}</a></div>
         </div>
         <div class="ov-example" aria-live="polite" hidden>
           <div class="ov-example-top"><span>Example request</span><strong id="ov-stage"></strong></div>
@@ -125,9 +133,42 @@ const RockyOverview = (() => {
       </div>
     </section>
 
+    <section id="app" class="ov-app ov-wrap" tabindex="-1" aria-labelledby="app-title">
+      <div class="ov-app-intro">
+        <div class="ov-number">02 &nbsp; / &nbsp; APP PREVIEW</div>
+        <h2 id="app-title">ONE JOB.<br><em>ANY SCREEN.</em></h2>
+        <p>Pick one AI or a team. Switch screens to stop or resume the same job.</p>
+        <div class="app-devices" role="group" aria-label="Simulated device">
+          ${Object.entries(appDevices).map(([id,[name,glyph]])=>`<button data-device="${id}" aria-pressed="${id==='phone'}">${icon(glyph)}${name}</button>`).join('')}
+        </div>
+        <small>Simulated in this tab. No live AI or device connections.</small>
+      </div>
+      <div class="app-window">
+        <div class="app-bar"><span id="app-screen"></span><span id="app-job-id">Demo 01</span></div>
+        <div class="app-body">
+          <h3>Is the new site live?</h3>
+          <div class="app-providers" role="group" aria-label="Who runs the next demo">
+            ${Object.entries(providers).map(([id,name])=>`<button data-provider="${id}" aria-pressed="${id==='team'}">${name}</button>`).join('')}
+          </div>
+          <div class="app-progress"><strong id="app-status" role="status">Idle</strong><span id="app-owner"></span></div>
+          <ol id="app-history"></ol>
+          <div class="app-controls">
+            <button id="app-run" class="ov-primary">Run demo</button>
+            <button id="app-stop" disabled>${icon('stop')}Stop</button>
+          </div>
+        </div>
+      </div>
+      <details class="ov-graph app-plan">
+        <summary>How would the real app connect? ${icon('plus')}</summary>
+        <p>Each approved device signs in to the same private workspace. Rocky keeps the job ID, permissions, decisions and checked results. One coordinator sends out the work. Changing phones or AI providers keeps that record intact.</p>
+        <p>Start with OpenClaw on the Mac mini. Check account access and cost separately for each provider. A connection lets Rocky send selected context to that service. Existing chats in other apps stay separate unless you explicitly share them.</p>
+        <a class="ov-text" href="${project}/blob/main/docs/14-rocky-app.md" target="_blank" rel="noopener">Read the cross-device app plan ${icon('external')}</a>
+      </details>
+    </section>
+
     <section id="trial" class="ov-trial ov-wrap" tabindex="-1">
       <div class="ov-heading">
-        <div><div class="ov-number">02 &nbsp; / &nbsp; THE TRIAL</div><h2>WHO RUNS <em>ROCKY?</em></h2></div>
+        <div><div class="ov-number">03 &nbsp; / &nbsp; THE TRIAL</div><h2>WHO RUNS <em>ROCKY?</em></h2></div>
         <p>Keep Rocky 1.0 running. Give both systems the same small job and check what survives a failure, a retry and a restart.</p>
       </div>
       <div class="ov-compare">
@@ -158,17 +199,35 @@ const RockyOverview = (() => {
     </section>
     <section id="character" class="ov-character" aria-labelledby="ov-character-title" tabindex="-1">
       <div class="ov-wrap">
-        <div class="ov-heading">
-          <div><div class="ov-number">03 &nbsp; / &nbsp; CHARACTER</div><h2 id="ov-character-title">MEET <em>ROCKY.</em></h2></div>
-          <p>A friend who checks the maths and tells me when my plan is terrible. Pick a moment to read a sample conversation.</p>
-        </div>
-        <div class="ov-dialogue">
-          <div class="ov-scenes" role="group" aria-label="Sample conversations">
-            ${Object.entries(conversations).map(([id,scene])=>`<button data-scene="${id}" aria-pressed="${id==='win'}">${scene.label}${icon('arrow')}</button>`).join('')}
+        <div class="ov-profile">
+          <div class="ov-heading">
+            <div class="ov-number">04 &nbsp; / &nbsp; CHARACTER</div>
+            <h2 id="ov-character-title">MEET <em>ROCKY.</em></h2>
+            <p>Five limbs, no eyes and strong opinions about my engineering.</p>
           </div>
-          <div class="ov-exchange" aria-live="polite" aria-atomic="true">
-            <span class="ov-number">Jordy</span><p id="ov-question"></p>
-            <span class="ov-number">Rocky</span><p id="ov-reply"></p>
+          <figure class="ov-model">
+            <a id="ov-character-art" href="assets/rocky-character-v3.png" target="_blank" rel="noopener" aria-label="Open the full-size Rocky portrait in a new tab">
+              <svg viewBox="0 0 440 440" aria-hidden="true">
+                <circle cx="220" cy="220" r="186" fill="var(--paper)"/>
+                <circle cx="220" cy="220" r="199" fill="none" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="2 6"/>
+                <path fill="currentColor" d="M67 49q1 22 22 23-21 1-22 23-1-22-22-23 21-1 22-23M38 100q0 10 10 11-10 0-10 11-1-11-11-11 10-1 11-11M379 323q1 18 18 19-17 0-18 19-1-19-18-19 17-1 18-19"/>
+              </svg>
+              <img src="assets/rocky-character-v3.png" width="1254" height="1254" alt="Rocky, a five-limbed stone engineer in cobalt, raising one limb in greeting">
+              <span aria-hidden="true">${icon('external')}</span>
+            </a>
+            <figcaption><div class="ov-colours" role="group" aria-label="Rocky artwork">
+              <button data-colour="cobalt" aria-pressed="true">Cobalt</button>
+              <button data-colour="stone" aria-pressed="false">Natural stone</button>
+            </div></figcaption>
+          </figure>
+          <div class="ov-dialogue">
+            <div class="ov-scenes" role="group" aria-label="Sample conversations">
+              ${Object.entries(conversations).map(([id,scene])=>`<button data-scene="${id}" aria-pressed="${id==='win'}">${scene.label}</button>`).join('')}
+            </div>
+            <div class="ov-exchange" aria-live="polite" aria-atomic="true">
+              <span class="ov-number">Jordy</span><p id="ov-question"></p>
+              <span class="ov-number">Rocky</span><p id="ov-reply"></p>
+            </div>
           </div>
         </div>
         <details id="ov-sources">
@@ -205,7 +264,7 @@ const RockyOverview = (() => {
   }
 
   function scroll(fragment, first=false) {
-    const id=['system','trial','build','character'].includes(fragment)?fragment:'overview';
+    const id=['system','app','trial','build','character'].includes(fragment)?fragment:'overview';
     const target=document.getElementById(id);
     if(!target)return;
     const behavior=first||document.body.classList.contains('motion-paused')?'instant':'smooth';
@@ -224,6 +283,14 @@ const RockyOverview = (() => {
       control.click();control.focus({preventScroll:true});control.scrollIntoView({block:'center'});
     });
     mapDevice('all');
+    const artwork=find('#ov-character-art'), portrait=artwork.querySelector('img');
+    const colours=scope.querySelectorAll('[data-colour]');
+    colours.forEach(button=>button.onclick=()=>{
+      const stone=button.dataset.colour==='stone';
+      artwork.href=portrait.src=stone?'assets/rocky-character-v2.png':'assets/rocky-character-v3.png';
+      portrait.alt='Rocky, a five-limbed stone engineer in '+(stone?'natural stone':'cobalt')+', raising one limb in greeting';
+      colours.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+    });
     const scenes=scope.querySelectorAll('[data-scene]');
     function selectScene(id) {
       const sample=conversations[id];
@@ -233,6 +300,7 @@ const RockyOverview = (() => {
     }
     scenes.forEach(b=>b.onclick=()=>selectScene(b.dataset.scene));
     selectScene('win');
+    wireApp(find('#app'),signal,icon);
     wireBuild(scope,signal);
     const prompt=find('#ov-prompt');
     prompt.textContent='I want to compare Hermes with Rocky 1.0 on this Mac mini. Start with a read-only preflight only. Report the running OpenClaw Gateway and CLI versions separately, current health, enabled Workboard and delegation features, active jobs by count, available disk and memory, last verified backup and restore test, and whether an existing disposable environment is available. Mark anything you cannot verify as unknown. Do not install, update, restart, pair, import, change settings, contact external services, start jobs or use paid APIs. Leave Telegram, credentials, memory and schedules untouched. Return a short redacted readiness report and the safest isolated trial plan. Stop there.';
@@ -243,11 +311,63 @@ const RockyOverview = (() => {
     };
     const links=scope.querySelectorAll('.ov-nav nav a');
     function mark(){
-      const current=['character','trial','system'].find(id=>find('#'+id).getBoundingClientRect().top<innerHeight*.38)||'overview';
+      const current=['character','trial','app','system'].find(id=>find('#'+id).getBoundingClientRect().top<innerHeight*.38)||'overview';
       links.forEach(a=>{if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
     }
     window.addEventListener('scroll',mark,{passive:true,signal});mark();
     return ()=>stop.abort();
+  }
+
+  // One in-memory sample job. Changing screens never dispatches work or starts a second timer.
+  function wireApp(root,signal,icon) {
+    const find=id=>root.querySelector('#app-'+id);
+    const devices=root.querySelectorAll('[data-device]'), models=root.querySelectorAll('[data-provider]');
+    const run=find('run'),stop=find('stop');
+    let device='phone',selection='team',step=0,count=0,job,timer,state='Idle';
+    function showDevice(id) {
+      device=id;
+      devices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===id)));
+      const [name,glyph]=appDevices[id];
+      find('screen').innerHTML=icon(glyph)+'Rocky on '+name;
+    }
+    function paint() {
+      const running=state==='Running',stopped=state==='Stopped',finished=state==='Ready for review';
+      find('status').textContent=state;
+      find('owner').textContent=job?'Started on '+job.origin:'Sample task';
+      const route=job?.route||selection;
+      find('history').innerHTML=demoSteps.map(([task,result],i)=>{
+        const done=i<step,active=i===step&&running;
+        const worker=route==='team'?['Claude','Grok','OpenAI'][i]:providers[route];
+        return `<li class="${done?'done':active?'working':''}"><span aria-hidden="true">${done?icon('check'):i+1}</span><div><strong>${worker}</strong><p>${done?result:task}</p></div></li>`;
+      }).join('');
+      run.disabled=running;
+      run.textContent=running?'Running…':stopped?'Resume':finished?'New demo':'Run demo';
+      stop.disabled=!running;
+      models.forEach(b=>{
+        b.disabled=running||stopped;
+        b.setAttribute('aria-pressed',String(b.dataset.provider===selection));
+      });
+    }
+    function advance() {
+      if(state!=='Running'||signal.aborted)return;
+      step++;
+      if(step===demoSteps.length)state='Ready for review';
+      else timer=setTimeout(advance,2300);
+      paint();
+    }
+    devices.forEach(b=>b.onclick=()=>showDevice(b.dataset.device));
+    models.forEach(b=>b.onclick=()=>{selection=b.dataset.provider;paint();});
+    run.onclick=()=>{
+      if(state==='Running')return;
+      if(state!=='Stopped'){
+        step=0;job={origin:appDevices[device][0],route:selection};
+        find('job-id').textContent='Demo '+String(++count).padStart(2,'0');
+      }
+      state='Running';paint();timer=setTimeout(advance,2300);
+    };
+    stop.onclick=()=>{if(state==='Running'){clearTimeout(timer);state='Stopped';paint();}};
+    signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+    showDevice(device);paint();
   }
 
   function wireBuild(scope,signal) {

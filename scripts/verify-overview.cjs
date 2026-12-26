@@ -56,24 +56,33 @@ async function verify(browser, width, height) {
   const asset = 'assets/rocky-character-v3.png';
   check('approved portrait link', await el('#ov-portrait').getAttribute('href') === asset &&
     await el('#ov-portrait').getAttribute('target') === '_blank' && await portrait.getAttribute('src') === asset);
-  check('original 2D portrait decoded', await portrait.evaluate(async (img, path) => {
+  const decoded = async (img, path) => {
     await img.decode();
     return img.currentSrc === new URL(path, document.baseURI).href && img.naturalWidth === 1254 && img.naturalHeight === 1254;
-  }, asset));
-  check('portrait fits without cropping', await portrait.evaluate(img => {
+  };
+  const portraitFits = (img, initialCharacterView) => {
     const rect = img.getBoundingClientRect();
     const contain = getComputedStyle(img).objectFit === 'contain';
     if (!contain && Math.abs(rect.width - rect.height) > 1) return false;
     const size = Math.min(rect.width, rect.height);
     const left = rect.x + (rect.width - size) / 2, top = rect.y + (rect.height - size) / 2;
     if (size <= 0 || left < -1 || left + size > innerWidth + 1) return false;
+    if (initialCharacterView) {
+      // Count only the part below the sticky header, even on short landscape screens.
+      const header = document.querySelector('.ov-nav').getBoundingClientRect();
+      const visible = Math.min(innerHeight, top + size) - Math.max(0, header.bottom, top);
+      const minimum = Math.min(160, innerWidth / 3, innerHeight / 4);
+      if (!contain || size < minimum || visible < Math.min(size / 2, minimum)) return false;
+    }
     for (let parent = img.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
       const box = parent.getBoundingClientRect(), style = getComputedStyle(parent);
       if (style.overflowX !== 'visible' && (left < box.left - 1 || left + size > box.right + 1)) return false;
       if (style.overflowY !== 'visible' && (top < box.top - 1 || top + size > box.bottom + 1)) return false;
     }
     return true;
-  }));
+  };
+  check('original 2D portrait decoded', await portrait.evaluate(decoded, asset));
+  check('portrait fits without cropping', await portrait.evaluate(portraitFits, false));
   check('static artwork without pose controls', await el('#overview canvas, #ov-motion, [data-pose], #ov-rig').count() === 0);
 
   await el('#ov-signals strong').first().waitFor();
@@ -111,7 +120,7 @@ async function verify(browser, width, height) {
       }
     }
   }
-  await el('.ov-graph summary').click();
+  await el('#trial .ov-graph summary').click();
   check('five test tasks', await el('.ov-flow b').count() === 5 && await el('.ov-pair').isVisible());
   await fit('trial diagram');
   await el('#ov-copy').click();
@@ -121,6 +130,18 @@ async function verify(browser, width, height) {
     await page.evaluate(deny => deny ? window.getSelection().toString() : window.copiedBrief, fallback) === brief);
 
   await page.goto(new URL('#character', base).href);
+  await page.waitForFunction(() => document.activeElement.id === 'character');
+  const characterArt = el('#character #ov-character-art');
+  const characterImage = characterArt.locator('img');
+  await characterImage.waitFor();
+  check('character portrait opens the original', await characterArt.getAttribute('href') === asset &&
+    await characterArt.getAttribute('target') === '_blank' && await characterImage.evaluate(decoded, asset));
+  check('prominent character portrait on arrival', await characterImage.evaluate(portraitFits, true));
+  for (const [colour, path] of [['stone', 'assets/rocky-character-v2.png'], ['cobalt', asset]]) {
+    await el('#character [data-colour="' + colour + '"]').click();
+    check('portrait colour ' + colour, await el('#character [data-colour][aria-pressed=true]').getAttribute('data-colour') === colour &&
+      await characterArt.getAttribute('href') === path && await characterImage.evaluate(decoded, path));
+  }
   const scenes = el('#character button[data-scene]');
   check('four dialogue scenes', await scenes.count() === 4);
   const lines = async () => Promise.all(['#ov-question', '#ov-reply'].map(async id => (await el(id).innerText()).trim()));
@@ -133,6 +154,8 @@ async function verify(browser, width, height) {
     await el('#character button[data-scene="' + id + '"]').click();
     const current = await lines();
     check('dialogue ' + id, await selected(id) && current.every((text, i) => text && text !== previous[i]));
+    check('portrait retained for ' + id, await characterImage.isVisible() &&
+      await characterImage.evaluate(decoded, asset) && await characterImage.evaluate(portraitFits, false));
     await fit('dialogue ' + id);
     previous = current;
   }
@@ -156,10 +179,63 @@ async function verify(browser, width, height) {
   await page.close();
 }
 
+async function verifyApp(browser, width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  page.setDefaultTimeout(12000);
+  page.on('pageerror', error => errors.push(error.message));
+  const blocked = [];
+  await page.route('**/*', route => {
+    const req = route.request(), url = new URL(req.url());
+    if (req.method() === 'GET' && url.origin === base.origin) return route.continue();
+    blocked.push(req.method() + ' ' + url.origin + url.pathname);
+    return route.abort();
+  });
+  const check = (label, ok) => {
+    assert.ok(ok, width + 'px app ' + label);
+    passed.push(width + 'px app ' + label);
+  };
+  const fit = async label => check(label + ' fits', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  const status = async expected => {
+    await page.waitForFunction(text => document.querySelector('#app-status')?.innerText.trim() === text, expected);
+    await fit(expected);
+  };
+  const select = async (group, value) => {
+    const attr = 'data-' + group;
+    await page.locator('[' + attr + '="' + value + '"]').click();
+    check(group + ' ' + value, await page.locator('[' + attr + '][aria-pressed=true]').getAttribute(attr) === value);
+  };
+  const record = () => Promise.all(['#app-job-id', '#app-history'].map(id => page.locator(id).textContent()));
+  await page.goto(new URL('#app', base).href);
+  await page.evaluate(() => document.fonts.ready);
+  await status('Idle');
+  await select('provider', 'claude');
+  await select('device', 'phone');
+  await page.locator('#app-run').click();
+  await status('Running');
+  await select('device', 'pc');
+  check('still running on PC', (await page.locator('#app-status').innerText()).trim() === 'Running');
+  await page.locator('#app-stop').filter({ hasText: 'Stop' }).click();
+  await status('Stopped');
+  await page.locator('#app-run').click();
+  await status('Ready for review');
+  const completed = await record();
+  check('completed job ID and history', completed.every(text => text.trim()));
+  for (const [group, choices] of [['device', ['mini','phone','pc']], ['provider', ['grok','openai','team','claude']]]) {
+    for (const choice of choices) {
+      await select(group, choice);
+      assert.deepEqual(await record(), completed, width + 'px changed completed job after ' + choice);
+      await fit(choice);
+    }
+  }
+  assert.deepEqual(blocked, [], width + 'px app requested external resources or non-GET actions');
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_EXECUTABLE });
   try {
     for (const [w,h] of [[1440,1000], [768,1024], [390,844], [844,390], [320,740]]) await verify(browser, w, h);
+    for (const [w,h] of [[1440,1000], [390,844], [320,740]]) await verifyApp(browser, w, h);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ base: base.href, passed: passed.length, errors }));
   } finally {
